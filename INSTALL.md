@@ -121,7 +121,8 @@ Install the new library, then check each application's ELF dynamic dependency li
 `readelf -d /path/to/application`. A `NEEDED` entry for `[libulfius.so]`
 means the loader uses the unversioned name. Rebuild any such binaries linked
 against 2.7 before restarting them. Applications linked to `[libulfius.so.2.7]`
-can continue using the versioned library. See the [logging migration notes](CHANGELOG.md#migrating-logging-from-yder).
+can continue using the versioned library. See the [logging migration notes](CHANGELOG.md#migrating-logging-from-yder)
+and [allocator hook migration instructions](API.md#memory-management).
 
 #### Embedded and non-POSIX targets
 
