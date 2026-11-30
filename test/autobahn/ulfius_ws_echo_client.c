@@ -1,5 +1,5 @@
 /* Public domain, no copyright. Use at your own risk. */
-#include "u_example.h"
+#include "../test_log.h"
 
 #include <ulfius.h>
 
@@ -28,7 +28,7 @@ int main(int argc, char ** argv) {
     perror("opening log file");
     return EXIT_FAILURE;
   }
-  if (ulfius_set_log_callback(ULFIUS_LOG_DEBUG, u_example_log_callback, log_file) != U_OK) {
+  if (ulfius_set_log_callback(ULFIUS_LOG_DEBUG, test_log_callback, log_file) != U_OK) {
     fclose(log_file);
     return EXIT_FAILURE;
   }

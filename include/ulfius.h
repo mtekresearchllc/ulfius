@@ -34,6 +34,10 @@ extern "C"
 
 #include "ulfius-cfg.h"
 
+#ifdef U_DISABLE_YDER
+#pragma message("U_DISABLE_YDER was removed in Ulfius 3.0. Logging is disabled until ulfius_set_log_callback is called.")
+#endif
+
 /** External dependencies **/
 
 #ifndef U_DISABLE_GNUTLS

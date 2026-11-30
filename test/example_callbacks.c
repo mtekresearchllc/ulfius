@@ -1,5 +1,5 @@
 /* Public domain, no copyright. Use at your own risk. */
-#include "u_example.h"
+#include "test_log.h"
 
 #include <check.h>
 #include <ctype.h>
@@ -2499,7 +2499,7 @@ int main(void)
   int number_failed;
   Suite *s;
   SRunner *sr;
-  ulfius_set_log_callback(ULFIUS_LOG_DEBUG, u_example_log_callback, stdout);
+  ulfius_set_log_callback(ULFIUS_LOG_DEBUG, test_log_callback, stdout);
   ulfius_log_message(ULFIUS_LOG_INFO, "%s", "Starting Ulfius example callbacks tests");
   ulfius_global_init();
   s = ulfius_suite();

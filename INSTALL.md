@@ -111,30 +111,30 @@ $ make static && sudo make static-install # or make DESTDIR=/tmp static-install 
 
 #### Upgrading a legacy Make installation
 
-Before installing 3.0 over a Make-built 2.7 release, stop its consumers and run
-`make -C src DESTDIR=/your/prefix uninstall` from the **old 2.7 source tree**.
-Legacy Make builds used the unversioned SONAME `libulfius.so`; keeping their real
-`libulfius.so.2.7.x` file in the installation directory lets a later `ldconfig`
-restore the linker name to that old library. Merely replacing the symlink is not
-sufficient. Confirm the old Make-built file is removed before installing 3.0,
-then rebuild and migrate all consumers to the new logging API. Old binaries with
-`NEEDED libulfius.so` cannot safely share that installation with 3.0.
+When upgrading from a Make-built 2.7 release, stop applications using Ulfius.
+Run `make -C src DESTDIR=/your/prefix uninstall` from the **old 2.7 source tree**,
+using the original installation prefix. Verify that the old `libulfius.so.2.7.x`
+file has been removed. If it remains, `ldconfig` can point the `libulfius.so`
+symlink back to that file.
 
-CMake/distribution 2.7 libraries with SONAME `libulfius.so.2.7` do not have this
-collision and may coexist. Do not remove such libraries with a broad 2.x glob.
+Legacy Make builds recorded the unversioned name `libulfius.so` in the ELF
+dynamic dependency list of applications linked against Ulfius. To check a
+binary on Linux, run `readelf -d /path/to/application` and look for a
+`NEEDED` entry for `[libulfius.so]`. Rebuild those applications against
+the new library before restarting them. See the [logging migration notes](CHANGELOG.md#migrating-logging-from-yder).
 
-#### Embedded and non-POSIX targets in 3.0 development
+CMake and distribution builds that recorded `libulfius.so.2.7` can coexist
+with the new library. Preserve those versioned libraries during the upgrade.
 
-The new logging implementation requires POSIX pthread mutexes, conditions,
+#### Embedded and non-POSIX targets
+
+Ulfius logging requires POSIX pthread mutexes, condition variables,
 `pthread_once`, thread-specific keys, deferred cancellation and cleanup handlers.
-The tested 3.0 development builds use Linux pthreads. FreeRTOS compatibility layers
-and native Windows builds without those facilities are not currently supported
-by this implementation; a platform backend must be implemented and validated before
-claiming support for them. No additional threading package is bundled or required
-on the tested Linux targets. Retain a 2.7 release for those other targets meanwhile.
+Linux pthreads provide these facilities. For FreeRTOS compatibility layers and
+native Windows builds that lack them, use a compatible 2.7 release.
 
-The legacy embedded flags below remain for porting work; they do not establish
-3.0 compatibility or remove the logging thread requirements.
+The embedded networking flags below still require a threading implementation
+that supports the logging API.
 
 #### Embedded networking flags
 

@@ -18,6 +18,10 @@ cmake_minimum_required(VERSION 3.14)
 
 project(ulfius C)
 
+if (DEFINED WITH_YDER)
+    message(WARNING "WITH_YDER=${WITH_YDER} was removed in Ulfius 3.0. Configure logging with ulfius_set_log_callback.")
+endif()
+
 set(CMAKE_C_STANDARD 99)
 if (NOT MSVC)
     set(CMAKE_C_FLAGS "-Wall -Werror ${CMAKE_C_FLAGS}")
@@ -368,12 +372,12 @@ if (BUILD_ULFIUS_TESTING)
                 @ONLY)
     
         foreach (t ${TESTS})
-            add_executable(${t} EXCLUDE_FROM_ALL ${CMAKE_CURRENT_SOURCE_DIR}/example_programs/u_example.c ${TST_DIR}/${t}.c
+            add_executable(${t} EXCLUDE_FROM_ALL ${TST_DIR}/${t}.c
                                                  ${EXAMPLE_CALLBACK_COMPRESSION_DIR}/http_compression_callback.c
                                                  ${EXAMPLE_CALLBACK_COMPRESSION_DIR}/http_compression_callback.h
                                                  ${EXAMPLE_CALLBACK_STATIC_FILE_DIR}/static_compressed_inmemory_website_callback.c
                                                  ${EXAMPLE_CALLBACK_STATIC_FILE_DIR}/static_compressed_inmemory_website_callback.h )
-            target_include_directories(${t} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/example_programs/include ${TST_DIR} ${EXAMPLE_CALLBACK_COMPRESSION_DIR} ${EXAMPLE_CALLBACK_STATIC_FILE_DIR})
+            target_include_directories(${t} PRIVATE ${TST_DIR} ${EXAMPLE_CALLBACK_COMPRESSION_DIR} ${EXAMPLE_CALLBACK_STATIC_FILE_DIR})
             target_link_libraries(${t} PRIVATE ${TEST_LIBS})
             add_test(NAME ${t}
                      WORKING_DIRECTORY ${TST_DIR}

@@ -18,6 +18,10 @@
 # You should have received a copy of the GNU General Public
 # License along with this library.	If not, see <http://www.gnu.org/licenses/>.
 #
+ifneq ($(origin YDERFLAG),undefined)
+$(warning YDERFLAG was removed in Ulfius 3.0. Configure logging with ulfius_set_log_callback.)
+endif
+
 PROJECT_NAME=ulfius
 PROJECT_DESCRIPTION=Web Framework to build REST APIs, Webservices or any HTTP endpoint in C language. Can stream large amount of data, integrate JSON data with Jansson, and create websocket services
 PROJECT_BUGREPORT_PATH=https://github.com/mtekresearchllc/ulfius/issues
