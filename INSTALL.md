@@ -111,30 +111,31 @@ $ make static && sudo make static-install # or make DESTDIR=/tmp static-install 
 
 #### Upgrading a legacy Make installation
 
-When upgrading from a Make-built 2.7 release, stop applications using Ulfius.
-Run `make -C src DESTDIR=/your/prefix uninstall` from the **old 2.7 source tree**,
-using the original installation prefix. Verify that the old `libulfius.so.2.7.x`
-file has been removed. If it remains, `ldconfig` can point the `libulfius.so`
-symlink back to that file.
+Before installing 3.0 over a Make-built 2.7 release on Linux, stop applications
+using Ulfius. Inspect each installed 2.7 library file with
+`readelf -d /path/to/libulfius.so.2.7.x` (substitute the actual patch version).
+The `SONAME` entry identifies the name consumers record when linking.
 
-Legacy Make builds recorded the unversioned name `libulfius.so` in the ELF
-dynamic dependency list of applications linked against Ulfius. To check a
-binary on Linux, run `readelf -d /path/to/application` and look for a
-`NEEDED` entry for `[libulfius.so]`. Rebuild those applications against
-the new library before restarting them. See the [logging migration notes](CHANGELOG.md#migrating-logging-from-yder).
+- For `[libulfius.so]`, remove the identified Make-built library by its exact
+  filename before installing 3.0. Leaving that file in place lets `ldconfig`
+  point the unversioned linker name back to the old library.
+- For `[libulfius.so.2.7]`, keep the file and its versioned symlink for existing
+  applications. Avoid the legacy Make `uninstall` target in a shared prefix
+  because its wildcard removes other versions too.
 
-CMake and distribution builds that recorded `libulfius.so.2.7` can coexist
-with the new library. Preserve those versioned libraries during the upgrade.
+Install 3.0, then check each application's ELF dynamic dependency list with
+`readelf -d /path/to/application`. A `NEEDED` entry for `[libulfius.so]`
+means that a binary linked against 2.7 can now load 3.0. Rebuild those binaries
+against 3.0 before restarting them. Applications linked to `[libulfius.so.2.7]`
+can continue using the versioned library. See the [logging migration notes](CHANGELOG.md#migrating-logging-from-yder).
 
 #### Embedded and non-POSIX targets
 
 Ulfius logging requires POSIX pthread mutexes, condition variables,
 `pthread_once`, thread-specific keys, deferred cancellation and cleanup handlers.
-Linux pthreads provide these facilities. For FreeRTOS compatibility layers and
-native Windows builds that lack them, use a compatible 2.7 release.
-
-The embedded networking flags below still require a threading implementation
-that supports the logging API.
+Ulfius 3.0 logging has been tested on Linux. Native Windows builds and builds
+using `FREERTOSFLAG` or `LWIPFLAG` are unvalidated for 3.0. For those targets,
+use a compatible 2.7 release.
 
 #### Embedded networking flags
 

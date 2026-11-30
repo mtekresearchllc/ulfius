@@ -19,7 +19,7 @@ cmake_minimum_required(VERSION 3.14)
 project(ulfius C)
 
 if (DEFINED WITH_YDER)
-    message(WARNING "WITH_YDER=${WITH_YDER} was removed in Ulfius 3.0. Configure logging with ulfius_set_log_callback.")
+    message(WARNING "WITH_YDER=${WITH_YDER} was removed in Ulfius 3.0. Clear the cached option with -UWITH_YDER. Configure logging with ulfius_set_log_callback.")
 endif()
 
 set(CMAKE_C_STANDARD 99)
