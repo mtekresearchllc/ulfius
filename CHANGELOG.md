@@ -1,5 +1,36 @@
 # Ulfius Changelog
 
+## 3.0.0
+
+### Migrating logging from Yder
+
+Ulfius 3.0 uses SONAME `libulfius.so.3.0` and removes the Yder dependency.
+Applications upgrading from 2.7 should rebuild against the new library.
+See the [upgrade instructions for Make installations](INSTALL.md#upgrading-a-legacy-make-installation).
+
+- If Yder served only Ulfius diagnostics, replace `y_init_logs` or `y_set_logs_callback` with `ulfius_set_log_callback` to receive Ulfius diagnostics. Logging is disabled until registration.
+- Map each `Y_LOG_LEVEL_*` severity by name. The numeric values differ. Supply the application name and timestamp in the sink if needed.
+- Before closing the sink or freeing its context, call `ulfius_set_log_callback(ULFIUS_LOG_NONE, NULL, NULL)` and check for `U_OK`. See [application logging](API.md#application-logging) for the callback lifetime and threading contract.
+- Remove `WITH_YDER`, `YDERFLAG` and `U_DISABLE_YDER` from builds. The `uwsc --output-log-file` option remains available.
+
+Applications that keep Yder must include, link and initialize it explicitly.
+Ulfius no longer supplies the `y_*` stubs from Yder-disabled builds. To route Ulfius
+diagnostics to an initialized Yder sink, register a callback like this one.
+
+```c
+#include <ulfius.h>
+#include <yder.h>
+static void yder_bridge(void *context, ulfius_log_level_t level, const char *message)
+{
+        const unsigned long levels[] = { Y_LOG_LEVEL_NONE, Y_LOG_LEVEL_NONE,
+                Y_LOG_LEVEL_ERROR, Y_LOG_LEVEL_WARNING, Y_LOG_LEVEL_INFO, Y_LOG_LEVEL_DEBUG };
+        (void)context;
+        y_log_message(levels[level], "%s", message);
+}
+/* register with ulfius_set_log_callback(threshold, yder_bridge, NULL) at the desired verbosity,
+ * then unregister successfully before closing the application's Yder sink */
+```
+
 ## 2.7.16
 
 - Add function `u_map_count_keys_case`

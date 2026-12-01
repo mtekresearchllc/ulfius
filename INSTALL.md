@@ -29,7 +29,6 @@ Ulfius requires the following dependencies.
 - libjansson (optional), minimum 2.4, required for json support
 - libgnutls, libgcrypt (optional), required for Websockets and https support
 - libcurl (optional), required to send http/smtp requests
-- libsystemd (optional), required for [Yder](https://github.com/babelouest/yder) to log messages in journald
 - zlib (optional), required for Websockets support
 
 Note: the build stacks require a compiler (`gcc` or `clang`), `make`, `cmake` (if using CMake build), and `pkg-config`.
@@ -42,18 +41,15 @@ For example, to install all the external dependencies on Debian Stretch, run as 
 
 ### Good ol' Makefile
 
-Download Orcania, Yder and Ulfius source code from GitHub, compile and install Orcania, then Yder, then compile and install Ulfius:
+Download Orcania and Ulfius source code from GitHub, install Orcania, then Ulfius:
 
 Last Orcania release: [https://github.com/babelouest/orcania/releases/latest/](https://github.com/babelouest/orcania/releases/latest/)
-Last Yder release: [https://github.com/babelouest/yder/releases/latest/](t/](https://github.com/babelouest/orcania/releases/latest/)
 Last Ulfius release: [https://github.com/mtekresearchllc/ulfius/releases/latest/](https://github.com/mtekresearchllc/ulfius/releases/latest/)
 
 **Note: Make sure all the previous installed version of those libraries, via a package manager for example, are removed.**
 
 ```shell
 $ cd <orcania_source>
-$ make && sudo make install
-$ cd <yder_source>
 $ make && sudo make install
 $ cd <ulfius_source>
 $ make && sudo make install
@@ -91,11 +87,6 @@ To disable websocket implementation, append the option `WEBSOCKETFLAG=1` to the 
 $ make WEBSOCKETFLAG=1
 ```
 
-To disable Yder library (you will no longer have log messages available!), append the option `YDERFLAG=1` to the make command when you build Ulfius:
-
-```shell
-$ make YDERFLAG=1
-```
 
 To disable uwsc build, append the option `UWSCFLAG=1` to the make command when you build Ulfius:
 
@@ -118,7 +109,35 @@ $ cd src
 $ make static && sudo make static-install # or make DESTDIR=/tmp static-install if you want to install in `/tmp/lib`
 ```
 
-#### Enable embedded systems flags
+#### Upgrading a legacy Make installation
+
+Before upgrading from a Make-built 2.7 release on Linux, stop applications
+using Ulfius. Inspect each installed 2.7 library file with
+`readelf -d /path/to/libulfius.so.2.7.x` (substitute the actual patch version).
+The `SONAME` entry identifies the name consumers record when linking.
+
+- For `[libulfius.so]`, remove the identified Make-built library by its exact
+  filename before installing the new library. Leaving that file in place lets `ldconfig`
+  point the unversioned linker name back to the old library.
+- For `[libulfius.so.2.7]`, keep the file and its versioned symlink for existing
+  applications. Avoid the legacy Make `uninstall` target in a shared prefix
+  because its wildcard removes other versions too.
+
+Install the new library, then check each application's ELF dynamic dependency list with
+`readelf -d /path/to/application`. A `NEEDED` entry for `[libulfius.so]`
+means the loader uses the unversioned name. Rebuild any such binaries linked
+against 2.7 before restarting them. Applications linked to `[libulfius.so.2.7]`
+can continue using the versioned library. See the [logging migration notes](CHANGELOG.md#migrating-logging-from-yder).
+
+#### Embedded and non-POSIX targets
+
+Ulfius logging requires POSIX pthread mutexes, condition variables,
+`pthread_once`, thread-specific keys, deferred cancellation and cleanup handlers.
+The logging implementation has been tested on Linux. Native Windows builds and
+builds using `FREERTOSFLAG` or `LWIPFLAG` remain unvalidated. For those targets,
+use a compatible 2.7 release.
+
+#### Embedded networking flags
 
 To build Ulfius on [FreeRTOS](https://www.freertos.org/), append the option `FREERTOSFLAG=1` to the make command when you build Ulfius:
 
@@ -136,7 +155,7 @@ Those two options are exclusive, you can't use them both at the same time.
 
 #### Installation directory
 
-By default, the shared libraries and the header files will be installed in the `/usr/local` location. To change this setting, you can modify the `DESTDIR` value in the `src/Makefile`, `lib/orcania/src/Makefile` and `lib/yder/src/Makefile` files.
+By default, the shared libraries and the header files will be installed in the `/usr/local` location. To change this setting, you can modify the `DESTDIR` value in `src/Makefile` and `lib/orcania/src/Makefile`.
 
 ```shell
 $ make DESTDIR=/tmp install # to install ulfius in /tmp/lib for example
@@ -173,8 +192,6 @@ The available options for CMake are:
 - `-DWITH_CURL=[on|off]` (default `on`): Build with libcurl dependency
 - `-DWITH_GNUTLS=[on|off]` (default `on`): Build with GNU TLS extensions (HTTPS client certificate support), requires GnuTLS library.
 - `-DWITH_WEBSOCKET=[on|off]` (default `on`): Build with websocket functions, not available for Windows, requires libmicrohttpd 0.9.53 minimum.
-- `-DWITH_JOURNALD=[on|off]` (default `on`): Build with journald (SystemD) support for logging
-- `-DWITH_YDER=[on|off]` (default `on`): Build with Yder library for logging messages
 - `-DBUILD_UWSC=[on|off]` (default `on`): Build uwsc
 - `-DBUILD_STATIC=[on|off]` (default `off`): Build the static archive in addition to the shared library
 - `-DBUILD_ULFIUS_TESTING=[on|off]` (default `off`): Build unit tests

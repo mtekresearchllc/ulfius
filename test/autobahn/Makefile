@@ -16,7 +16,7 @@ KEY_FILE=server.key
 CERT_FILE=server.crt
 
 CFLAGS+=-Wall -I$(ULFIUS_INCLUDE) $(ADDITIONALFLAGS) $(CPPFLAGS)
-LIBS=-lc -lulfius -lorcania -lyder -lpthread $(LYDER) -L$(ULFIUS_LOCATION)
+LIBS=-lc -lulfius -lorcania -lpthread -L$(ULFIUS_LOCATION)
 
 clean:
 	rm -f ulfius_ws_echo_server ulfius_ws_echo_client ulfius_ws_echo_server.log ulfius_ws_echo_client.log $(CONF_FOLDER)/$(KEY_FILE) $(CONF_FOLDER)/$(CERT_FILE) $(GEN_FOLDER)/server $(GEN_FOLDER)/client-http $(GEN_FOLDER)/client-https
@@ -30,10 +30,10 @@ all: test
 $(ULFIUS_LOCATION)/libulfius.so:
 	cd $(ULFIUS_LOCATION) && $(MAKE) debug $*
 
-ulfius_ws_echo_server: ulfius_ws_echo_server.c $(ULFIUS_LOCATION)/libulfius.so
+ulfius_ws_echo_server: ulfius_ws_echo_server.c ../test_log.h $(ULFIUS_LOCATION)/libulfius.so
 	$(CC) -o ulfius_ws_echo_server ulfius_ws_echo_server.c $(CFLAGS) $(LIBS)
 
-ulfius_ws_echo_client: ulfius_ws_echo_client.c $(ULFIUS_LOCATION)/libulfius.so
+ulfius_ws_echo_client: ulfius_ws_echo_client.c ../test_log.h $(ULFIUS_LOCATION)/libulfius.so
 	$(CC) -o ulfius_ws_echo_client ulfius_ws_echo_client.c $(CFLAGS) $(LIBS)
 
 docker-autobahn:
