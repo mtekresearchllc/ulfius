@@ -111,30 +111,30 @@ $ make static && sudo make static-install # or make DESTDIR=/tmp static-install 
 
 #### Upgrading a legacy Make installation
 
-Before installing 3.0 over a Make-built 2.7 release on Linux, stop applications
+Before upgrading from a Make-built 2.7 release on Linux, stop applications
 using Ulfius. Inspect each installed 2.7 library file with
 `readelf -d /path/to/libulfius.so.2.7.x` (substitute the actual patch version).
 The `SONAME` entry identifies the name consumers record when linking.
 
 - For `[libulfius.so]`, remove the identified Make-built library by its exact
-  filename before installing 3.0. Leaving that file in place lets `ldconfig`
+  filename before installing the new library. Leaving that file in place lets `ldconfig`
   point the unversioned linker name back to the old library.
 - For `[libulfius.so.2.7]`, keep the file and its versioned symlink for existing
   applications. Avoid the legacy Make `uninstall` target in a shared prefix
   because its wildcard removes other versions too.
 
-Install 3.0, then check each application's ELF dynamic dependency list with
+Install the new library, then check each application's ELF dynamic dependency list with
 `readelf -d /path/to/application`. A `NEEDED` entry for `[libulfius.so]`
-means that a binary linked against 2.7 can now load 3.0. Rebuild those binaries
-against 3.0 before restarting them. Applications linked to `[libulfius.so.2.7]`
+means the loader uses the unversioned name. Rebuild any such binaries linked
+against 2.7 before restarting them. Applications linked to `[libulfius.so.2.7]`
 can continue using the versioned library. See the [logging migration notes](CHANGELOG.md#migrating-logging-from-yder).
 
 #### Embedded and non-POSIX targets
 
 Ulfius logging requires POSIX pthread mutexes, condition variables,
 `pthread_once`, thread-specific keys, deferred cancellation and cleanup handlers.
-Ulfius 3.0 logging has been tested on Linux. Native Windows builds and builds
-using `FREERTOSFLAG` or `LWIPFLAG` are unvalidated for 3.0. For those targets,
+The logging implementation has been tested on Linux. Native Windows builds and
+builds using `FREERTOSFLAG` or `LWIPFLAG` remain unvalidated. For those targets,
 use a compatible 2.7 release.
 
 #### Embedded networking flags
