@@ -1,6 +1,6 @@
 /* Ulfius example programs
  * Copyright 2018-2022 Nicolas Mora <mail@babelouest.org>
- * Logging callback declaration by Mike Miller, 2026.
+ * Logging callback declaration by Michael Miller, 2026.
  * SPDX-License-Identifier: MIT */
 #ifndef U_EXAMPLE_H
 #define U_EXAMPLE_H
