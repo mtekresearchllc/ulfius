@@ -203,11 +203,6 @@ if (NOT BUILD_STATIC AND NOT BUILD_SHARED)
     message(FATAL_ERROR "BUILD_SHARED and BUILD_STATIC cannot be both disabled")
 endif ()
 
-# TO MY FUTURE SELF
-# library targets
-# Otherwise it will lead to cmake errors
-# DON'T MOVE IT BELOW PLEASE!
-
 # static library
 
 if (BUILD_STATIC)

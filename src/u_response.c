@@ -250,13 +250,13 @@ int ulfius_add_same_site_cookie_to_response(struct _u_response * response, const
 
     // Key not found, inserting a new cookie
     if (response->nb_cookies == 0) {
-      response->map_cookie = ulfius_malloc(sizeof(struct _u_cookie));
+      response->map_cookie = u_malloc(sizeof(struct _u_cookie));
       if (response->map_cookie == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for response->map_cookie");
         return U_ERROR_MEMORY;
       }
     } else {
-      response->map_cookie = ulfius_realloc(response->map_cookie, (response->nb_cookies + 1) * sizeof(struct _u_cookie));
+      response->map_cookie = u_realloc(response->map_cookie, (response->nb_cookies + 1) * sizeof(struct _u_cookie));
       if (response->map_cookie == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for response->map_cookie");
         return U_ERROR_MEMORY;
@@ -377,7 +377,7 @@ int ulfius_clean_response_full(struct _u_response * response) {
 int ulfius_init_response(struct _u_response * response) {
   if (response != NULL) {
     response->status = 200;
-    response->map_header = ulfius_malloc(sizeof(struct _u_map));
+    response->map_header = u_malloc(sizeof(struct _u_map));
     if (response->map_header == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for response->map_header");
       return U_ERROR_MEMORY;
@@ -400,7 +400,7 @@ int ulfius_init_response(struct _u_response * response) {
     response->shared_data = NULL;
     response->free_shared_data = NULL;
 #ifndef U_DISABLE_WEBSOCKET
-    response->websocket_handle = ulfius_malloc(sizeof(struct _websocket_handle));
+    response->websocket_handle = u_malloc(sizeof(struct _websocket_handle));
     if (response->websocket_handle == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for response->websocket_handle");
       return U_ERROR_MEMORY;
@@ -414,7 +414,7 @@ int ulfius_init_response(struct _u_response * response) {
     ((struct _websocket_handle *)response->websocket_handle)->websocket_onclose_callback = NULL;
     ((struct _websocket_handle *)response->websocket_handle)->websocket_onclose_user_data = NULL;
     ((struct _websocket_handle *)response->websocket_handle)->rsv_expected = 0;
-    if ((((struct _websocket_handle *)response->websocket_handle)->websocket_extension_list = ulfius_malloc(sizeof(u_pointer_list_t))) == NULL) {
+    if ((((struct _websocket_handle *)response->websocket_handle)->websocket_extension_list = u_malloc(sizeof(u_pointer_list_t))) == NULL) {
       u_free(response->websocket_handle);
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for response->websocket_handle->websocket_extension_list");
       return U_ERROR_MEMORY;
@@ -444,7 +444,7 @@ int ulfius_copy_response(struct _u_response * dest, const struct _u_response * s
     }
     dest->nb_cookies = source->nb_cookies;
     if (source->nb_cookies > 0) {
-      dest->map_cookie = ulfius_malloc(source->nb_cookies*sizeof(struct _u_cookie));
+      dest->map_cookie = u_malloc(source->nb_cookies*sizeof(struct _u_cookie));
       if (dest->map_cookie == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for dest->map_cookie");
         return U_ERROR_MEMORY;
@@ -457,7 +457,7 @@ int ulfius_copy_response(struct _u_response * dest, const struct _u_response * s
     }
 
     if (source->binary_body != NULL && source->binary_body_length) {
-      dest->binary_body = ulfius_malloc(source->binary_body_length);
+      dest->binary_body = u_malloc(source->binary_body_length);
       if (dest->binary_body == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for dest->binary_body");
         return U_ERROR_MEMORY;
@@ -497,7 +497,7 @@ int ulfius_copy_response(struct _u_response * dest, const struct _u_response * s
 struct _u_response * ulfius_duplicate_response(const struct _u_response * response) {
   struct _u_response * new_response = NULL;
   if (response != NULL) {
-    new_response = ulfius_malloc(sizeof(struct _u_response));
+    new_response = u_malloc(sizeof(struct _u_response));
     if (new_response == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for new_response");
       return NULL;
@@ -542,7 +542,7 @@ int ulfius_set_binary_body_response(struct _u_response * response, const unsigne
     response->binary_body = NULL;
     response->binary_body_length = 0;
 
-    response->binary_body = ulfius_malloc(length);
+    response->binary_body = u_malloc(length);
     if (response->binary_body == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for response->binary_body");
       return U_ERROR_MEMORY;

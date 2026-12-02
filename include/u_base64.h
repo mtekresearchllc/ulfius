@@ -13,9 +13,16 @@ typedef struct {
 #if defined(__GNUC__)
 #pragma GCC visibility push(hidden)
 #endif
-// output capacity includes the terminating nul byte
+/**
+ * @brief Encode into a NUL-terminated buffer. Return 1 on success and report the length
+ *        excluding the terminator.
+ */
 int u_base64_encode(const uint8_t *source, size_t length, uint8_t *output,
                     size_t capacity, size_t *output_length);
+/**
+ * @brief Allocate a NUL-terminated encoding in output. On success return 1 and release
+ *        output->data with u_free.
+ */
 int u_base64_encode_alloc(const uint8_t *source, size_t length, u_encoded_t *output);
 #if defined(__GNUC__)
 #pragma GCC visibility pop

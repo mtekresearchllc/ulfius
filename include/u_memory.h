@@ -9,9 +9,9 @@
 extern "C" {
 #endif
 
-typedef void *(*ulfius_malloc_t)(size_t size);
-typedef void *(*ulfius_realloc_t)(void *ptr, size_t size);
-typedef void (*ulfius_free_t)(void *ptr);
+typedef void *(*u_malloc_t)(size_t size);
+typedef void *(*u_realloc_t)(void *ptr, size_t size);
+typedef void (*u_free_t)(void *ptr);
 
 /**
  * @brief configure allocation hooks before the first allocator use
@@ -23,8 +23,8 @@ typedef void (*ulfius_free_t)(void *ptr);
  *
  * @return U_OK, U_ERROR_PARAMS for a partial tuple, or U_ERROR after first use
  */
-int ulfius_set_alloc_funcs(ulfius_malloc_t malloc_fn,
-                         ulfius_realloc_t realloc_fn, ulfius_free_t free_fn);
+int u_set_alloc_funcs(u_malloc_t malloc_fn,
+                      u_realloc_t realloc_fn, u_free_t free_fn);
 
 /**
  * @brief retrieve the configured allocation hooks without freezing them
@@ -36,8 +36,8 @@ int ulfius_set_alloc_funcs(ulfius_malloc_t malloc_fn,
  *
  * @return nothing
  */
-void ulfius_get_alloc_funcs(ulfius_malloc_t *malloc_fn,
-                           ulfius_realloc_t *realloc_fn, ulfius_free_t *free_fn);
+void u_get_alloc_funcs(u_malloc_t *malloc_fn,
+                       u_realloc_t *realloc_fn, u_free_t *free_fn);
 
 /**
  * @brief allocate storage using the permanent Ulfius allocator
@@ -47,7 +47,7 @@ void ulfius_get_alloc_funcs(ulfius_malloc_t *malloc_fn,
  *
  * @return allocated storage or NULL on failure
  */
-void *ulfius_malloc(size_t size);
+void *u_malloc(size_t size);
 
 /**
  * @brief resize storage using the permanent Ulfius allocator
@@ -59,7 +59,7 @@ void *ulfius_malloc(size_t size);
  *
  * @return resized storage or NULL with original ownership retained on failure
  */
-void *ulfius_realloc(void *ptr, size_t size);
+void *u_realloc(void *ptr, size_t size);
 
 /**
  * @brief release storage using the permanent Ulfius allocator

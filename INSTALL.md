@@ -42,7 +42,7 @@ For example, to install all the external dependencies on Debian Stretch, run as 
 ### Good ol' Makefile
 
 Download [Ulfius](https://github.com/mtekresearchllc/ulfius/releases/latest/)
-and build it directly; Orcania and Yder are no longer dependencies.
+and build it with Make.
 
 ```shell
 $ cd <ulfius_source>

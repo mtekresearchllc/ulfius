@@ -51,9 +51,9 @@ static void *worker(void *unused)
         (void)unused;
         pthread_barrier_wait(&start);
         for (iteration = 0; iteration < 2000; iteration++) {
-                void *ptr = ulfius_malloc(16);
+                void *ptr = u_malloc(16);
                 REQUIRE(ptr != NULL);
-                ptr = ulfius_realloc(ptr, 32);
+                ptr = u_realloc(ptr, 32);
                 REQUIRE(ptr != NULL);
                 u_free(ptr);
         }
@@ -65,22 +65,22 @@ int main(void)
         pthread_t workers[16];
         size_t index;
         int result;
-        REQUIRE(ulfius_set_alloc_funcs(allocate_a, resize_a, release_a) == U_OK);
+        REQUIRE(u_set_alloc_funcs(allocate_a, resize_a, release_a) == U_OK);
         REQUIRE(pthread_barrier_init(&start, NULL, 17) == 0);
         for (index = 0; index < 16; index++) {
                 REQUIRE(pthread_create(&workers[index], NULL, worker, NULL) == 0);
         }
         pthread_barrier_wait(&start);
         for (index = 0; index < 1000; index++) {
-                result = index % 2 ? ulfius_set_alloc_funcs(allocate_a, resize_a, release_a) :
-                                     ulfius_set_alloc_funcs(allocate_b, resize_b, release_b);
+                result = index % 2 ? u_set_alloc_funcs(allocate_a, resize_a, release_a) :
+                                     u_set_alloc_funcs(allocate_b, resize_b, release_b);
                 REQUIRE(result == U_OK || result == U_ERROR);
         }
         for (index = 0; index < 16; index++) {
                 REQUIRE(pthread_join(workers[index], NULL) == 0);
         }
         pthread_barrier_destroy(&start);
-        REQUIRE(ulfius_set_alloc_funcs(NULL, NULL, NULL) == U_ERROR);
+        REQUIRE(u_set_alloc_funcs(NULL, NULL, NULL) == U_ERROR);
         puts("concurrent allocator freeze passed");
         return EXIT_SUCCESS;
 }

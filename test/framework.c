@@ -4824,7 +4824,7 @@ static char * get_file_content(const char * file_path) {
     fseek (f, 0, SEEK_END);
     length = ftell (f);
     fseek (f, 0, SEEK_SET);
-    buffer = ulfius_malloc((length+1)*sizeof(char));
+    buffer = u_malloc((length+1)*sizeof(char));
     if (buffer) {
       res = fread (buffer, 1, length, f);
       if (res != length) {
@@ -5426,7 +5426,7 @@ int callback_auth_client_cert (const struct _u_request * request, struct _u_resp
 
   ck_assert_ptr_ne(request->client_cert, NULL);
   gnutls_x509_crt_get_dn(request->client_cert, NULL, &lbuf);
-  dn = ulfius_malloc(lbuf + 1);
+  dn = u_malloc(lbuf + 1);
   gnutls_x509_crt_get_dn(request->client_cert, dn, &lbuf);
   dn[lbuf] = '\0';
   ck_assert_ptr_ne(u_strstr(dn, "C=CA"), NULL);
@@ -7164,7 +7164,7 @@ int main(void)
   int number_failed;
   Suite *s;
   SRunner *sr;
-  if (ulfius_set_alloc_funcs(&malloc, &realloc, &free_with_test) != U_OK) return EXIT_FAILURE;
+  if (u_set_alloc_funcs(&malloc, &realloc, &free_with_test) != U_OK) return EXIT_FAILURE;
   ulfius_global_init();
   s = ulfius_suite();
   sr = srunner_create(s);

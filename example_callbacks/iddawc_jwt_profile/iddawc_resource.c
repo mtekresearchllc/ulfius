@@ -209,7 +209,7 @@ int i_jwt_profile_access_token_init_config(struct _iddawc_resource_config * conf
     config->resource_url_root = u_strdup(resource_url_root);
     config->dpop_max_iat = dpop_max_iat;
     
-    if ((config->session = ulfius_malloc(sizeof(struct _i_session))) != NULL) {
+    if ((config->session = u_malloc(sizeof(struct _i_session))) != NULL) {
       if (i_init_session(config->session) == I_OK) {
         pthread_mutexattr_init ( &mutexattr );
         pthread_mutexattr_settype( &mutexattr, PTHREAD_MUTEX_RECURSIVE );

@@ -273,7 +273,7 @@ static int ulfius_build_frame (const struct _websocket_message * message,
       frame_data_len = data_len;
     }
     *frame_len += (size_t)frame_data_len;
-    *frame = ulfius_malloc(*frame_len);
+    *frame = u_malloc(*frame_len);
     if (*frame != NULL) {
       if (has_fin) {
         (*frame)[0] = (message->opcode | message->rsv | U_WEBSOCKET_BIT_FIN);
@@ -340,10 +340,10 @@ static struct _websocket_message * ulfius_build_message (const uint8_t opcode,
        opcode == U_WEBSOCKET_OPCODE_PING ||
        opcode == U_WEBSOCKET_OPCODE_PONG
      ) {
-    new_message = ulfius_malloc(sizeof(struct _websocket_message));
+    new_message = u_malloc(sizeof(struct _websocket_message));
     if (new_message != NULL) {
       if (data_len) {
-        new_message->data = ulfius_malloc((size_t)data_len);
+        new_message->data = u_malloc((size_t)data_len);
       } else {
         new_message->data = NULL;
       }
@@ -472,7 +472,7 @@ static int ulfius_merge_fragmented_message(struct _websocket_message * message_o
         message_orig->fin = message_next_fragment->fin;
       }
       if (message_next_fragment->data_len) {
-        if ((message_orig->data = ulfius_realloc(message_orig->data, message_orig->data_len+message_next_fragment->data_len)) != NULL) {
+        if ((message_orig->data = u_realloc(message_orig->data, message_orig->data_len+message_next_fragment->data_len)) != NULL) {
           memcpy(message_orig->data+message_orig->data_len, message_next_fragment->data, message_next_fragment->data_len);
           message_orig->data_len += message_next_fragment->data_len;
           ret = U_OK;
@@ -508,7 +508,7 @@ static int ulfius_read_incoming_message(struct _websocket_manager * websocket_ma
     ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error locking websocket read lock messages");
     websocket_manager->connected = 0;
   } else {
-    *message = ulfius_malloc(sizeof(struct _websocket_message));
+    *message = u_malloc(sizeof(struct _websocket_message));
     if (*message != NULL) {
       (*message)->data_len = 0;
       (*message)->has_mask = 0;
@@ -590,7 +590,7 @@ static int ulfius_read_incoming_message(struct _websocket_manager * websocket_ma
         }
       }
       if (ret == U_OK && msg_len) {
-        payload_data = ulfius_malloc(msg_len*sizeof(uint8_t));
+        payload_data = u_malloc(msg_len*sizeof(uint8_t));
         if (payload_data != NULL) {
           len = read_data_from_socket(websocket_manager, payload_data, msg_len);
           if (len < 0) {
@@ -600,7 +600,7 @@ static int ulfius_read_incoming_message(struct _websocket_manager * websocket_ma
             ret = U_ERROR;
           } else {
             // If mask, decode message
-            (*message)->data = ulfius_malloc((msg_len+(*message)->data_len)*sizeof(uint8_t));
+            (*message)->data = u_malloc((msg_len+(*message)->data_len)*sizeof(uint8_t));
             if ((*message)->has_mask) {
               for (i = (*message)->data_len; (unsigned int)i < (*message)->data_len + msg_len; i++) {
                 (*message)->data[i] = (char)(payload_data[i-(*message)->data_len] ^ masking_key[(i-(*message)->data_len)%4]);
@@ -658,7 +658,7 @@ static int ulfius_websocket_extension_message_in_perform_apply(struct _websocket
 
   if ((len = u_pointer_list_size(websocket->websocket_manager->websocket_extension_list))) {
     data_in = NULL;
-    if (!message->data_len || (message->data_len && (data_in = ulfius_malloc(message->data_len)) != NULL)) {
+    if (!message->data_len || (message->data_len && (data_in = u_malloc(message->data_len)) != NULL)) {
       if (message->data_len) {
         memcpy(data_in, message->data, message->data_len);
       }
@@ -685,7 +685,7 @@ static int ulfius_websocket_extension_message_in_perform_apply(struct _websocket
               data_in = NULL;
               data_in_len = 0;
               if (data_out_len) {
-                if ((data_in = ulfius_malloc((size_t)data_out_len)) != NULL) {
+                if ((data_in = u_malloc((size_t)data_out_len)) != NULL) {
                   memcpy(data_in, data_out, (size_t)data_out_len);
                   data_in_len = data_out_len;
                 } else {
@@ -1036,7 +1036,7 @@ static int ulfius_websocket_connection_handshake(struct _u_request * request, st
       if (content_length >= 0) {
         response->binary_body_length = (size_t)content_length;
         if (response->binary_body) {
-          response->binary_body = ulfius_malloc(response->binary_body_length);
+          response->binary_body = u_malloc(response->binary_body_length);
           if (response->binary_body != NULL) {
             if (read_data_from_socket(websocket->websocket_manager, response->binary_body, response->binary_body_length) != (ssize_t)response->binary_body_length) {
               ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error read_data_from_socket for response->binary_body");
@@ -1247,7 +1247,7 @@ static int ulfius_open_websocket_tls(struct _u_request * request, struct yuarel 
 
 static void * u_zalloc(void * q, unsigned n, unsigned m) {
   (void)q;
-  return ulfius_malloc((size_t) n * m);
+  return u_malloc((size_t) n * m);
 }
 
 static void u_zfree(void *q, void *p) {
@@ -1366,7 +1366,7 @@ int ulfius_init_websocket_message_list(struct _websocket_message_list * message_
  */
 int ulfius_push_websocket_message(struct _websocket_message_list * message_list, struct _websocket_message * message) {
   if (message_list != NULL && message != NULL) {
-    message_list->list = ulfius_realloc(message_list->list, (message_list->len+1)*sizeof(struct _websocket_message *));
+    message_list->list = u_realloc(message_list->list, (message_list->len+1)*sizeof(struct _websocket_message *));
     if (message_list->list != NULL) {
       message_list->list[message_list->len] = message;
       message_list->len++;
@@ -1499,7 +1499,7 @@ int ulfius_instance_add_websocket_active(struct _u_instance * instance, struct _
     ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error locking websocket_active_lock");
     return U_ERROR;
   }
-  active = ulfius_realloc(handler->websocket_active, (handler->nb_websocket_active+1)*sizeof(*active));
+  active = u_realloc(handler->websocket_active, (handler->nb_websocket_active+1)*sizeof(*active));
   if (active != NULL) {
     handler->websocket_active = active;
     handler->websocket_active[handler->nb_websocket_active++] = websocket;
@@ -1536,7 +1536,7 @@ int ulfius_instance_remove_websocket_active(struct _u_instance * instance, struc
       if (handler->nb_websocket_active > 0) {
         memmove(handler->websocket_active+i, handler->websocket_active+i+1,
                 (handler->nb_websocket_active-i)*sizeof(*active));
-        active = ulfius_realloc(handler->websocket_active, handler->nb_websocket_active*sizeof(*active));
+        active = u_realloc(handler->websocket_active, handler->nb_websocket_active*sizeof(*active));
         if (active != NULL) {
           handler->websocket_active = active;
         }
@@ -1613,7 +1613,7 @@ int ulfius_websocket_send_fragmented_message(struct _websocket_manager * websock
       ret = U_OK;
     } else {
       ret = U_OK;
-      if ((data_len && data_len <= SIZE_MAX && (data_in = ulfius_malloc((size_t)data_len)) != NULL) || !data_len) {
+      if ((data_len && data_len <= SIZE_MAX && (data_in = u_malloc((size_t)data_len)) != NULL) || !data_len) {
         if (data != NULL) {
           memcpy(data_in, data, (size_t)data_len);
         } else {
@@ -1628,7 +1628,7 @@ int ulfius_websocket_send_fragmented_message(struct _websocket_manager * websock
               } else {
                 rsv |= extension->rsv;
                 u_free(data_in);
-                if (data_out_len <= SIZE_MAX && (data_in = ulfius_malloc((size_t)data_out_len)) != NULL) {
+                if (data_out_len <= SIZE_MAX && (data_in = u_malloc((size_t)data_out_len)) != NULL) {
                   memcpy(data_in, data_out, (size_t)data_out_len);
                   data_in_len = data_out_len;
                 } else {
@@ -1721,7 +1721,7 @@ struct _websocket_message * ulfius_websocket_pop_first_message(struct _websocket
       message_list->list[len] = message_list->list[len+1];
     }
     if (message_list->len > 1) {
-      message_list->list = ulfius_realloc(message_list->list, (message_list->len-1)*sizeof(struct _websocket_message *));
+      message_list->list = u_realloc(message_list->list, (message_list->len-1)*sizeof(struct _websocket_message *));
     } else {
       u_free(message_list->list);
       message_list->list = NULL;
@@ -1804,7 +1804,7 @@ int ulfius_init_websocket(struct _websocket * websocket) {
     websocket->websocket_incoming_user_data = NULL;
     websocket->websocket_onclose_callback = NULL;
     websocket->websocket_onclose_user_data = NULL;
-    websocket->websocket_manager = ulfius_malloc(sizeof(struct _websocket_manager));
+    websocket->websocket_manager = u_malloc(sizeof(struct _websocket_manager));
     websocket->urh = NULL;
     if (websocket->websocket_manager == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating resources for websocket_manager");
@@ -1854,9 +1854,9 @@ int ulfius_init_websocket_manager(struct _websocket_manager * websocket_manager)
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error initializing status_lock or status_cond");
       ret = U_ERROR;
 #ifndef U_DISABLE_WS_MESSAGE_LIST
-    } else if ((websocket_manager->message_list_incoming = ulfius_malloc(sizeof(struct _websocket_message_list))) == NULL ||
+    } else if ((websocket_manager->message_list_incoming = u_malloc(sizeof(struct _websocket_message_list))) == NULL ||
                ulfius_init_websocket_message_list(websocket_manager->message_list_incoming) != U_OK ||
-               (websocket_manager->message_list_outcoming = ulfius_malloc(sizeof(struct _websocket_message_list))) == NULL ||
+               (websocket_manager->message_list_outcoming = u_malloc(sizeof(struct _websocket_message_list))) == NULL ||
                ulfius_init_websocket_message_list(websocket_manager->message_list_outcoming) != U_OK) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error initializing message_list_incoming or message_list_outcoming");
       ret = U_ERROR_MEMORY;
@@ -2000,7 +2000,7 @@ int ulfius_add_websocket_extension_message_perform(struct _u_response * response
   if (response != NULL && !u_strnullempty(extension_server) &&
      (websocket_extension_message_out_perform != NULL || websocket_extension_message_in_perform != NULL) &&
      (rsv == U_WEBSOCKET_RSV1 || rsv == U_WEBSOCKET_RSV2 || rsv == U_WEBSOCKET_RSV3)) {
-    if ((extension = ulfius_malloc(sizeof(struct _websocket_extension))) != NULL) {
+    if ((extension = u_malloc(sizeof(struct _websocket_extension))) != NULL) {
       if (ulfius_init_websocket_extension(extension) == U_OK) {
         extension->extension_server = u_strdup(extension_server);
         extension->rsv = rsv;
@@ -2057,7 +2057,7 @@ int websocket_extension_message_out_deflate(const uint8_t opcode,
 
       ret = U_OK;
       do {
-        if ((*data_len_out)+_U_W_BUFF_LEN <= SIZE_MAX && (*data_out = ulfius_realloc(*data_out, (size_t)(*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
+        if ((*data_len_out)+_U_W_BUFF_LEN <= SIZE_MAX && (*data_out = u_realloc(*data_out, (size_t)(*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
           deflate_context->defstream.avail_out = _U_W_BUFF_LEN;
           deflate_context->defstream.next_out = ((Bytef *)*data_out)+(*data_len_out);
           int res;
@@ -2080,7 +2080,7 @@ int websocket_extension_message_out_deflate(const uint8_t opcode,
 
       // https://github.com/madler/zlib/issues/149
       if (U_OK == ret && Z_BLOCK == deflate_context->deflate_mask) {
-        if ((*data_out = ulfius_realloc(*data_out, (size_t)(*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
+        if ((*data_out = u_realloc(*data_out, (size_t)(*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
           deflate_context->defstream.avail_out = _U_W_BUFF_LEN;
           deflate_context->defstream.next_out = ((Bytef *)*data_out)+(*data_len_out);
           switch (deflate(&deflate_context->defstream, Z_FULL_FLUSH)) {
@@ -2143,7 +2143,7 @@ int websocket_extension_message_in_inflate(const uint8_t opcode,
     if (deflate_context != NULL) {
       *data_out = NULL;
       *data_len_out = 0;
-      if ((data_in_suffix = ulfius_malloc((size_t)data_len_in+4)) != NULL) {
+      if ((data_in_suffix = u_malloc((size_t)data_len_in+4)) != NULL) {
         memcpy(data_in_suffix, data_in, (size_t)data_len_in);
         memcpy(data_in_suffix+data_len_in, suffix, 4);
 
@@ -2152,7 +2152,7 @@ int websocket_extension_message_in_inflate(const uint8_t opcode,
 
         ret = U_OK;
         do {
-          if ((*data_out = ulfius_realloc(*data_out, (size_t)(*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
+          if ((*data_out = u_realloc(*data_out, (size_t)(*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
             deflate_context->infstream.avail_out = _U_W_BUFF_LEN;
             deflate_context->infstream.next_out = ((Bytef *)*data_out)+(*data_len_out);
             switch (inflate(&deflate_context->infstream, deflate_context->inflate_mask)) {
@@ -2189,7 +2189,7 @@ int websocket_extension_message_in_inflate(const uint8_t opcode,
   } else {
     // If RSV1 flag isn't set, copy data as is (as seen in firefox)
     *data_len_out = data_len_in;
-    *data_out = ulfius_malloc((size_t)data_len_in);
+    *data_out = u_malloc((size_t)data_len_in);
     if (*data_out != NULL) {
       memcpy(*data_out, data_in, (size_t)data_len_in);
       ret = U_OK;
@@ -2219,7 +2219,7 @@ int websocket_extension_server_match_deflate(const char * extension_client, cons
       }
     }
     if (first_param) {
-      if ((*context = ulfius_malloc(sizeof(struct _websocket_deflate_context))) != NULL) {
+      if ((*context = u_malloc(sizeof(struct _websocket_deflate_context))) != NULL) {
         ((struct _websocket_deflate_context *)*context)->server_no_context_takeover = 0;
         ((struct _websocket_deflate_context *)*context)->client_no_context_takeover = 0;
         ((struct _websocket_deflate_context *)*context)->server_max_window_bits = WEBSOCKET_DEFLATE_WINDOWS_BITS;
@@ -2556,13 +2556,13 @@ int ulfius_add_websocket_client_extension_message_perform(struct _websocket_clie
      (websocket_extension_message_out_perform != NULL || websocket_extension_message_in_perform != NULL) &&
      (rsv == U_WEBSOCKET_RSV1 || rsv == U_WEBSOCKET_RSV2 || rsv == U_WEBSOCKET_RSV3)) {
     if (websocket_client_handler->websocket == NULL) {
-      websocket_client_handler->websocket = ulfius_malloc(sizeof(struct _websocket));
+      websocket_client_handler->websocket = u_malloc(sizeof(struct _websocket));
       if (websocket_client_handler->websocket == NULL || ulfius_init_websocket(websocket_client_handler->websocket) != U_OK) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "ulfius_add_websocket_client_extension_message_perform - Error ulfius_init_websocket");
         return U_ERROR;
       }
     }
-    if ((w_extension = ulfius_malloc(sizeof(struct _websocket_extension))) != NULL) {
+    if ((w_extension = u_malloc(sizeof(struct _websocket_extension))) != NULL) {
       if (ulfius_init_websocket_extension(w_extension) == U_OK) {
         w_extension->extension_client = u_strdup(extension);
         w_extension->rsv = rsv;
@@ -2575,7 +2575,7 @@ int ulfius_add_websocket_client_extension_message_perform(struct _websocket_clie
         w_extension->websocket_extension_free_context = websocket_extension_free_context;
         w_extension->websocket_extension_free_context_user_data = websocket_extension_free_context_user_data;
         if (websocket_client_handler->websocket->websocket_manager->websocket_extension_list == NULL) {
-          websocket_client_handler->websocket->websocket_manager->websocket_extension_list = ulfius_malloc(sizeof(u_pointer_list_t));
+          websocket_client_handler->websocket->websocket_manager->websocket_extension_list = u_malloc(sizeof(u_pointer_list_t));
           if (websocket_client_handler->websocket->websocket_manager->websocket_extension_list != NULL) {
             u_pointer_list_init(websocket_client_handler->websocket->websocket_manager->websocket_extension_list);
           } else {
@@ -2657,7 +2657,7 @@ int ulfius_open_websocket_client_connection(struct _u_request * request,
         }
 
         if (websocket_client_handler->websocket == NULL) {
-          websocket = ulfius_malloc(sizeof(struct _websocket));
+          websocket = u_malloc(sizeof(struct _websocket));
           if (ulfius_init_websocket(websocket) != U_OK) {
             u_free(websocket);
             websocket = NULL;
@@ -2732,7 +2732,7 @@ int websocket_extension_client_match_deflate(const char * extension_server, void
   long int window_bits;
 
   if (0 == u_strncmp(extension_server, _U_W_EXT_DEFLATE, u_strlen(_U_W_EXT_DEFLATE))) {
-    if ((*context = ulfius_malloc(sizeof(struct _websocket_deflate_context))) != NULL) {
+    if ((*context = u_malloc(sizeof(struct _websocket_deflate_context))) != NULL) {
       ((struct _websocket_deflate_context *)*context)->server_no_context_takeover = 0;
       ((struct _websocket_deflate_context *)*context)->client_no_context_takeover = 0;
       ((struct _websocket_deflate_context *)*context)->server_max_window_bits = WEBSOCKET_DEFLATE_WINDOWS_BITS;

@@ -35,14 +35,14 @@ int u_map_init(struct _u_map * u_map) {
     u_map->nb_values = 0;
     u_map->values = NULL;
     u_map->lengths = NULL;
-    u_map->keys = ulfius_malloc(sizeof(char *));
+    u_map->keys = u_malloc(sizeof(char *));
     if (u_map->keys == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_map->keys");
       return U_ERROR_MEMORY;
     }
     u_map->keys[0] = NULL;
 
-    u_map->values = ulfius_malloc(sizeof(char *));
+    u_map->values = u_malloc(sizeof(char *));
     if (u_map->values == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_map->values");
       u_free(u_map->keys);
@@ -51,7 +51,7 @@ int u_map_init(struct _u_map * u_map) {
     }
     u_map->values[0] = NULL;
 
-    u_map->lengths = ulfius_malloc(sizeof(size_t));
+    u_map->lengths = u_malloc(sizeof(size_t));
     if (u_map->lengths == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_map->lengths");
       u_free(u_map->keys);
@@ -162,7 +162,7 @@ int u_map_put_binary(struct _u_map * u_map, const char * key, const char * value
       if (0 == u_strcmp(u_map->keys[i], key)) {
         // Key already exist, extend and/or replace value
         if (u_map->lengths[i] < (offset + length)) {
-          u_map->values[i] = ulfius_realloc(u_map->values[i], (size_t)(offset + length + 1));
+          u_map->values[i] = u_realloc(u_map->values[i], (size_t)(offset + length + 1));
           if (u_map->values[i] == NULL) {
             ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_map->values");
             return U_ERROR_MEMORY;
@@ -190,7 +190,7 @@ int u_map_put_binary(struct _u_map * u_map, const char * key, const char * value
         return U_ERROR_MEMORY;
       }
       if (value != NULL) {
-        dup_value = ulfius_malloc((size_t)(offset + length + 1));
+        dup_value = u_malloc((size_t)(offset + length + 1));
         if (dup_value == NULL) {
           ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for dup_value");
           u_free(dup_key);
@@ -204,7 +204,7 @@ int u_map_put_binary(struct _u_map * u_map, const char * key, const char * value
 
       // Append key
       for (i = 0; u_map->keys[i] != NULL; i++);
-      u_map->keys = ulfius_realloc(u_map->keys, (i + 2)*sizeof(char *));
+      u_map->keys = u_realloc(u_map->keys, (i + 2)*sizeof(char *));
       if (u_map->keys == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_map->keys");
         u_free(dup_key);
@@ -215,7 +215,7 @@ int u_map_put_binary(struct _u_map * u_map, const char * key, const char * value
       u_map->keys[i+1] = NULL;
 
       // Append value
-      u_map->values = ulfius_realloc(u_map->values, (i + 2)*sizeof(char *));
+      u_map->values = u_realloc(u_map->values, (i + 2)*sizeof(char *));
       if (u_map->values == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_map->values");
         u_free(dup_key);
@@ -226,7 +226,7 @@ int u_map_put_binary(struct _u_map * u_map, const char * key, const char * value
       u_map->values[i+1] = NULL;
 
       // Append length
-      u_map->lengths = ulfius_realloc(u_map->lengths, (i + 2)*sizeof(size_t));
+      u_map->lengths = u_realloc(u_map->lengths, (i + 2)*sizeof(size_t));
       if (u_map->lengths == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_map->lengths");
         u_free(dup_key);
@@ -354,17 +354,17 @@ int u_map_remove_at(struct _u_map * u_map, const int index) {
       u_map->values[i] = u_map->values[i + 1];
       u_map->lengths[i] = u_map->lengths[i + 1];
     }
-    u_map->keys = ulfius_realloc(u_map->keys, (((size_t)u_map->nb_values)*sizeof(char *)));
+    u_map->keys = u_realloc(u_map->keys, (((size_t)u_map->nb_values)*sizeof(char *)));
     if (u_map->keys == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_map->keys");
       return U_ERROR_MEMORY;
     }
-    u_map->values = ulfius_realloc(u_map->values, (((size_t)u_map->nb_values)*sizeof(char *)));
+    u_map->values = u_realloc(u_map->values, (((size_t)u_map->nb_values)*sizeof(char *)));
     if (u_map->values == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_map->values");
       return U_ERROR_MEMORY;
     }
-    u_map->lengths = ulfius_realloc(u_map->lengths, (((size_t)u_map->nb_values)*sizeof(char *)));
+    u_map->lengths = u_realloc(u_map->lengths, (((size_t)u_map->nb_values)*sizeof(char *)));
     if (u_map->lengths == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_map->lengths");
       return U_ERROR_MEMORY;
@@ -464,7 +464,7 @@ struct _u_map * u_map_copy(const struct _u_map * source) {
   const char ** keys, * value;
   int i;
   if (source != NULL) {
-    copy = ulfius_malloc(sizeof(struct _u_map));
+    copy = u_malloc(sizeof(struct _u_map));
     if (copy == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_map_copy.copy");
       return NULL;

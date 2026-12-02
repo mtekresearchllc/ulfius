@@ -65,7 +65,7 @@ int u_base64_encode_alloc(const uint8_t *source, size_t length, u_encoded_t *out
         if (!source || !u_base64_length(length, &encoded)) {
                 return 0;
         }
-        buffer = ulfius_malloc(encoded + 1);
+        buffer = u_malloc(encoded + 1);
         if (!buffer) {
                 return 0;
         }

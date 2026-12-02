@@ -56,7 +56,7 @@
 
 static void * u_zalloc(void * q, unsigned n, unsigned m) {
   (void)q;
-  return ulfius_malloc((size_t) n * m);
+  return u_malloc((size_t) n * m);
 }
 
 static void u_zfree(void *q, void *p) {
@@ -105,7 +105,7 @@ int callback_http_compression (const struct _u_request * request, struct _u_resp
         }
         if (ret == U_CALLBACK_IGNORE) {
           do {
-            if ((data_zip = ulfius_realloc(data_zip, data_zip_len+_U_C_BLOCK_SIZE)) != NULL) {
+            if ((data_zip = u_realloc(data_zip, data_zip_len+_U_C_BLOCK_SIZE)) != NULL) {
               defstream.avail_out = _U_C_BLOCK_SIZE;
               defstream.next_out = ((Bytef *)data_zip)+data_zip_len;
               switch ((res = deflate(&defstream, Z_FINISH))) {

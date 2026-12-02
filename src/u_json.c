@@ -28,7 +28,7 @@ static int u_json_append(const char *data, size_t length, void *user_data)
                 while (capacity < required) {
                         capacity = capacity > SIZE_MAX / 2 ? required : capacity * 2;
                 }
-                resized = ulfius_realloc(buffer->data, capacity);
+                resized = u_realloc(buffer->data, capacity);
                 if (!resized) {
                         return -1;
                 }

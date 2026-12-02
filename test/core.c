@@ -719,7 +719,7 @@ START_TEST(test_ulfius_request_limits)
   ulfius_init_response(&response);
   request.http_url = u_strdup("http://localhost:8080/echo");
   request.binary_body_length = 128;
-  request.binary_body = ulfius_malloc(request.binary_body_length*sizeof(char));
+  request.binary_body = u_malloc(request.binary_body_length*sizeof(char));
   ck_assert_ptr_ne(request.binary_body, NULL);
   memset(request.binary_body, '0', request.binary_body_length);
   ck_assert_int_eq(ulfius_send_http_request(&request, &response), U_OK);
@@ -732,7 +732,7 @@ START_TEST(test_ulfius_request_limits)
   ulfius_init_response(&response);
   request.http_url = u_strdup("http://localhost:8080/echo");
   request.binary_body_length = 256;
-  request.binary_body = ulfius_malloc(request.binary_body_length*sizeof(char));
+  request.binary_body = u_malloc(request.binary_body_length*sizeof(char));
   ck_assert_ptr_ne(request.binary_body, NULL);
   memset(request.binary_body, '0', request.binary_body_length);
   ck_assert_int_eq(ulfius_send_http_request(&request, &response), U_OK);
@@ -745,7 +745,7 @@ START_TEST(test_ulfius_request_limits)
   ulfius_init_response(&response);
   request.http_url = u_strdup("http://localhost:8080/echo");
   request.binary_body_length = 512;
-  request.binary_body = ulfius_malloc(request.binary_body_length*sizeof(char));
+  request.binary_body = u_malloc(request.binary_body_length*sizeof(char));
   ck_assert_ptr_ne(request.binary_body, NULL);
   memset(request.binary_body, '0', request.binary_body_length);
   ck_assert_int_eq(ulfius_send_http_request(&request, &response), U_OK);
@@ -758,7 +758,7 @@ START_TEST(test_ulfius_request_limits)
   ulfius_init_response(&response);
   request.http_url = u_strdup("http://localhost:8080/echo");
   request.binary_body_length = 1024;
-  request.binary_body = ulfius_malloc(request.binary_body_length*sizeof(char));
+  request.binary_body = u_malloc(request.binary_body_length*sizeof(char));
   ck_assert_ptr_ne(request.binary_body, NULL);
   memset(request.binary_body, '0', request.binary_body_length);
   ck_assert_int_eq(ulfius_send_http_request(&request, &response), U_OK);
@@ -771,7 +771,7 @@ START_TEST(test_ulfius_request_limits)
   ulfius_init_response(&response);
   request.http_url = u_strdup("http://localhost:8080/echo");
   request.binary_body_length = 2048;
-  request.binary_body = ulfius_malloc(request.binary_body_length*sizeof(char));
+  request.binary_body = u_malloc(request.binary_body_length*sizeof(char));
   ck_assert_ptr_ne(request.binary_body, NULL);
   memset(request.binary_body, '0', request.binary_body_length);
   ck_assert_int_eq(ulfius_send_http_request(&request, &response), U_OK);
@@ -784,7 +784,7 @@ START_TEST(test_ulfius_request_limits)
   ulfius_init_response(&response);
   request.http_url = u_strdup("http://localhost:8080/echo");
   request.binary_body_length = 16*1024;
-  request.binary_body = ulfius_malloc(request.binary_body_length*sizeof(char));
+  request.binary_body = u_malloc(request.binary_body_length*sizeof(char));
   ck_assert_ptr_ne(request.binary_body, NULL);
   memset(request.binary_body, '0', request.binary_body_length);
   ck_assert_int_eq(ulfius_send_http_request(&request, &response), U_OK);
@@ -797,7 +797,7 @@ START_TEST(test_ulfius_request_limits)
   ulfius_init_response(&response);
   request.http_url = u_strdup("http://localhost:8080/echo");
   request.binary_body_length = 2*1024*1024;
-  request.binary_body = ulfius_malloc(request.binary_body_length*sizeof(char));
+  request.binary_body = u_malloc(request.binary_body_length*sizeof(char));
   ck_assert_ptr_ne(request.binary_body, NULL);
   memset(request.binary_body, '0', request.binary_body_length);
   ck_assert_int_eq(ulfius_send_http_request(&request, &response), U_OK);

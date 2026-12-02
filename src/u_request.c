@@ -42,7 +42,7 @@
  * Splits the url to an array of char *
  */
 static char ** ulfius_split_url(const char * prefix, const char * url) {
-  char * saveptr = NULL, * cur_word = NULL, ** to_return = ulfius_malloc(sizeof(char*)), * url_cpy = NULL, * url_cpy_addr = NULL;
+  char * saveptr = NULL, * cur_word = NULL, ** to_return = u_malloc(sizeof(char*)), * url_cpy = NULL, * url_cpy_addr = NULL;
   size_t counter = 1;
 
   if (to_return != NULL) {
@@ -51,7 +51,7 @@ static char ** ulfius_split_url(const char * prefix, const char * url) {
       url_cpy = url_cpy_addr = u_strdup(prefix);
       cur_word = strtok_r( url_cpy, ULFIUS_URL_SEPARATOR, &saveptr );
       while (cur_word != NULL) {
-        to_return = ulfius_realloc(to_return, (counter+1)*sizeof(char*));
+        to_return = u_realloc(to_return, (counter+1)*sizeof(char*));
         if (to_return == NULL) {
           ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for ulfius_split_url.to_return");
           break;
@@ -73,7 +73,7 @@ static char ** ulfius_split_url(const char * prefix, const char * url) {
       cur_word = strtok_r( url_cpy, ULFIUS_URL_SEPARATOR, &saveptr );
       while (cur_word != NULL) {
         if (0 != u_strcmp("", cur_word) && cur_word[0] != '?') {
-          to_return = ulfius_realloc(to_return, (counter+1)*sizeof(char*));
+          to_return = u_realloc(to_return, (counter+1)*sizeof(char*));
           if (to_return == NULL) {
             ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for ulfius_split_url.to_return");
             break;
@@ -141,7 +141,7 @@ static int ulfius_url_format_match(const char ** splitted_url, const char ** spl
  */
 struct _u_endpoint ** ulfius_endpoint_match(const char * method, const char * url, struct _u_endpoint * endpoint_list) {
   char ** splitted_url, ** splitted_url_format;
-  struct _u_endpoint ** endpoint_returned = ulfius_malloc(sizeof(struct _u_endpoint *));
+  struct _u_endpoint ** endpoint_returned = u_malloc(sizeof(struct _u_endpoint *));
   int i;
   size_t count = 0;
 
@@ -155,9 +155,9 @@ struct _u_endpoint ** ulfius_endpoint_match(const char * method, const char * ur
         if (0 == u_strcasecmp(endpoint_list[i].http_method, method) || endpoint_list[i].http_method[0] == '*') {
           splitted_url_format = ulfius_split_url(endpoint_list[i].url_prefix, endpoint_list[i].url_format);
           if (splitted_url_format != NULL && ulfius_url_format_match((const char **)splitted_url, (const char **)splitted_url_format)) {
-            endpoint_returned = ulfius_realloc(endpoint_returned, (count+2)*sizeof(struct _u_endpoint *));
+            endpoint_returned = u_realloc(endpoint_returned, (count+2)*sizeof(struct _u_endpoint *));
             if (endpoint_returned != NULL) {
-              endpoint_returned[count] = ulfius_malloc(sizeof(struct _u_endpoint));
+              endpoint_returned[count] = u_malloc(sizeof(struct _u_endpoint));
               if (endpoint_returned[count] != NULL) {
                 if (ulfius_copy_endpoint(endpoint_returned[count], (endpoint_list + i)) != U_OK) {
                   ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error ulfius_copy_endpoint for endpoint_returned[%zu]", count);
@@ -183,7 +183,7 @@ struct _u_endpoint ** ulfius_endpoint_match(const char * method, const char * ur
   }
   /*
    * only sort if endpoint_returned is != NULL
-   * can be NULL either after initial ulfius_malloc() or after ulfius_realloc()
+   * can be NULL either after initial u_malloc() or after u_realloc()
    */
   if (endpoint_returned != NULL) {
     qsort(endpoint_returned, count, sizeof(struct endpoint_list *), &compare_endpoint_priorities);
@@ -269,12 +269,12 @@ int ulfius_parse_url(const char * url, const struct _u_endpoint * endpoint, stru
  */
 int ulfius_init_request(struct _u_request * request) {
   if (request != NULL) {
-    request->map_url = ulfius_malloc(sizeof(struct _u_map));
+    request->map_url = u_malloc(sizeof(struct _u_map));
     request->auth_basic_user = NULL;
     request->auth_basic_password = NULL;
-    request->map_header = ulfius_malloc(sizeof(struct _u_map));
-    request->map_cookie = ulfius_malloc(sizeof(struct _u_map));
-    request->map_post_body = ulfius_malloc(sizeof(struct _u_map));
+    request->map_header = u_malloc(sizeof(struct _u_map));
+    request->map_cookie = u_malloc(sizeof(struct _u_map));
+    request->map_post_body = u_malloc(sizeof(struct _u_map));
     if (request->map_post_body == NULL || request->map_cookie == NULL ||
         request->map_url == NULL || request->map_header == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for request->map*");
@@ -403,7 +403,7 @@ int ulfius_copy_request(struct _u_request * dest, const struct _u_request * sour
     dest->callback_position = source->callback_position;
 
     if (source->client_address != NULL) {
-      dest->client_address = ulfius_malloc(sizeof(struct sockaddr));
+      dest->client_address = u_malloc(sizeof(struct sockaddr));
       if (dest->client_address != NULL) {
         memcpy(dest->client_address, source->client_address, sizeof(struct sockaddr));
       } else {
@@ -455,7 +455,7 @@ int ulfius_copy_request(struct _u_request * dest, const struct _u_request * sour
     if (ret == U_OK) {
       if (source->binary_body_length) {
         dest->binary_body_length = source->binary_body_length;
-        dest->binary_body = ulfius_malloc(source->binary_body_length);
+        dest->binary_body = u_malloc(source->binary_body_length);
         if (dest->binary_body != NULL) {
           memcpy(dest->binary_body, source->binary_body, source->binary_body_length);
         } else {
@@ -733,7 +733,7 @@ int ulfius_set_binary_body_request(struct _u_request * request, const char * bin
     request->binary_body = NULL;
     request->binary_body_length = 0;
 
-    request->binary_body = ulfius_malloc(length);
+    request->binary_body = u_malloc(length);
     if (request->binary_body == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for request->binary_body");
       return U_ERROR_MEMORY;
@@ -770,7 +770,7 @@ int ulfius_set_empty_body_request(struct _u_request * request) {
 struct _u_request * ulfius_duplicate_request(const struct _u_request * request) {
   struct _u_request * new_request = NULL;
   if (request != NULL) {
-    new_request = ulfius_malloc(sizeof(struct _u_request));
+    new_request = u_malloc(sizeof(struct _u_request));
     if (new_request == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for new_request");
       return NULL;

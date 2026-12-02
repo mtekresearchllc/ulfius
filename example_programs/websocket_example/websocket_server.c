@@ -46,7 +46,7 @@ static char * read_file(const char * filename) {
       fseek (f, 0, SEEK_END);
       length = ftell (f);
       fseek (f, 0, SEEK_SET);
-      buffer = ulfius_malloc ((size_t)(length + 1));
+      buffer = u_malloc ((size_t)(length + 1));
       if (buffer != NULL) {
         fread (buffer, 1, (size_t)length, f);
         buffer[length] = '\0';

@@ -9,6 +9,10 @@
 #if defined(__GNUC__)
 #pragma GCC visibility push(hidden)
 #endif
+/**
+ * @brief Serialize a JSON value with the given Jansson flags. Release the returned string
+ *        with u_free.
+ */
 char *u_json_dump(const json_t *value, size_t flags);
 #if defined(__GNUC__)
 #pragma GCC visibility pop

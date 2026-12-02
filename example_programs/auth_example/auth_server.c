@@ -54,7 +54,7 @@ static char * read_file(const char * filename) {
       fseek (f, 0, SEEK_END);
       length = ftell (f);
       fseek (f, 0, SEEK_SET);
-      buffer = ulfius_malloc ((size_t)(length + 1));
+      buffer = u_malloc ((size_t)(length + 1));
       if (buffer != NULL) {
         fread (buffer, 1, (size_t)length, f);
         buffer[length] = '\0';
@@ -106,8 +106,8 @@ int callback_auth_client_cert (const struct _u_request * request, struct _u_resp
   if (request->client_cert != NULL) {
     gnutls_x509_crt_get_dn(request->client_cert, NULL, &lbuf);
     gnutls_x509_crt_get_issuer_dn(request->client_cert, NULL, &libuf);
-    dn = ulfius_malloc(lbuf + 1);
-    issuer_dn = ulfius_malloc(libuf + 1);
+    dn = u_malloc(lbuf + 1);
+    issuer_dn = u_malloc(libuf + 1);
     if (dn != NULL && issuer_dn != NULL) {
       gnutls_x509_crt_get_dn(request->client_cert, dn, &lbuf);
       gnutls_x509_crt_get_issuer_dn(request->client_cert, issuer_dn, &libuf);

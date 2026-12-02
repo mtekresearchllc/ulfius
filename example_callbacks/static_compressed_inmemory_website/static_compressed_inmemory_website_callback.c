@@ -116,7 +116,7 @@
 
 static void * u_zalloc(void * q, unsigned n, unsigned m) {
   (void)q;
-  return ulfius_malloc((size_t) n * m);
+  return u_malloc((size_t) n * m);
 }
 
 static void u_zfree(void *q, void *p) {
@@ -283,7 +283,7 @@ void u_clean_compressed_inmemory_website_config(struct _u_compressed_inmemory_we
 int u_add_mime_types_compressed(struct _u_compressed_inmemory_website_config * config, const char * mime_type) {
   int ret;
   if (config != NULL && !u_strnullempty(mime_type)) {
-    if ((config->mime_types_compressed = ulfius_realloc(config->mime_types_compressed, (config->mime_types_compressed_size+2)*sizeof(char*))) != NULL) {
+    if ((config->mime_types_compressed = u_realloc(config->mime_types_compressed, (config->mime_types_compressed_size+2)*sizeof(char*))) != NULL) {
       config->mime_types_compressed[config->mime_types_compressed_size] = u_strdup(mime_type);
       config->mime_types_compressed[config->mime_types_compressed_size+1] = NULL;
       config->mime_types_compressed_size++;
@@ -389,7 +389,7 @@ int callback_static_compressed_inmemory_website (const struct _u_request * reque
                     fseek (f, 0, SEEK_SET);
 
                     if (length) {
-                      if ((file_content_orig = file_content = ulfius_malloc(length)) != NULL && (data_zip = ulfius_malloc((2*length)+20)) != NULL) {
+                      if ((file_content_orig = file_content = u_malloc(length)) != NULL && (data_zip = u_malloc((2*length)+20)) != NULL) {
                         defstream.zalloc = u_zalloc;
                         defstream.zfree = u_zfree;
                         defstream.opaque = Z_NULL;
@@ -418,7 +418,7 @@ int callback_static_compressed_inmemory_website (const struct _u_request * reque
                         }
                         if (ret == U_CALLBACK_CONTINUE) {
                           do {
-                            if ((data_zip = ulfius_realloc(data_zip, data_zip_len+_U_W_BLOCK_SIZE)) != NULL) {
+                            if ((data_zip = u_realloc(data_zip, data_zip_len+_U_W_BLOCK_SIZE)) != NULL) {
                               defstream.avail_out = _U_W_BLOCK_SIZE;
                               defstream.next_out = ((Bytef *)data_zip)+data_zip_len;
                               switch ((res = deflate(&defstream, Z_FINISH))) {

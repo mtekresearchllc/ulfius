@@ -128,7 +128,7 @@ int main(void)
 
         main_thread = pthread_self();
         REQUIRE(curl_global_init(CURL_GLOBAL_DEFAULT) == CURLE_OK);
-        REQUIRE(ulfius_set_alloc_funcs(allocate, resize, release) == U_OK);
+        REQUIRE(u_set_alloc_funcs(allocate, resize, release) == U_OK);
         REQUIRE(ulfius_global_init() == U_OK);
         REQUIRE(ulfius_init_instance(&instance, 8080, NULL, NULL) == U_OK);
         REQUIRE(ulfius_add_endpoint_by_val(&instance, "POST", "/", NULL, 0,

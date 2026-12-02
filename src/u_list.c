@@ -29,7 +29,7 @@ int u_pointer_list_append(u_pointer_list_t *list, void *item)
         if (!list || list->size >= SIZE_MAX / sizeof(*resized)) {
                 return 0;
         }
-        resized = ulfius_realloc(list->list, (list->size + 1) * sizeof(*resized));
+        resized = u_realloc(list->list, (list->size + 1) * sizeof(*resized));
         if (!resized) {
                 return 0;
         }

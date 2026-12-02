@@ -5,9 +5,9 @@
 #include "ulfius.h"
 
 typedef struct {
-        ulfius_malloc_t allocate;
-        ulfius_realloc_t resize;
-        ulfius_free_t release;
+        u_malloc_t allocate;
+        u_realloc_t resize;
+        u_free_t release;
 } u_allocator_t;
 
 static pthread_mutex_t config_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -24,8 +24,8 @@ static void u_freeze_allocator(void)
         pthread_mutex_unlock(&config_lock);
 }
 
-int ulfius_set_alloc_funcs(ulfius_malloc_t malloc_fn,
-                         ulfius_realloc_t realloc_fn, ulfius_free_t free_fn)
+int u_set_alloc_funcs(u_malloc_t malloc_fn,
+                      u_realloc_t realloc_fn, u_free_t free_fn)
 {
         int result = U_OK;
 
@@ -45,8 +45,8 @@ int ulfius_set_alloc_funcs(ulfius_malloc_t malloc_fn,
         return result;
 }
 
-void ulfius_get_alloc_funcs(ulfius_malloc_t *malloc_fn,
-                           ulfius_realloc_t *realloc_fn, ulfius_free_t *free_fn)
+void u_get_alloc_funcs(u_malloc_t *malloc_fn,
+                       u_realloc_t *realloc_fn, u_free_t *free_fn)
 {
         pthread_mutex_lock(&config_lock);
         if (malloc_fn != NULL) {
@@ -61,13 +61,13 @@ void ulfius_get_alloc_funcs(ulfius_malloc_t *malloc_fn,
         pthread_mutex_unlock(&config_lock);
 }
 
-void *ulfius_malloc(size_t size)
+void *u_malloc(size_t size)
 {
         pthread_once(&freeze_once, u_freeze_allocator);
         return size != 0 ? active.allocate(size) : NULL;
 }
 
-void *ulfius_realloc(void *ptr, size_t size)
+void *u_realloc(void *ptr, size_t size)
 {
         pthread_once(&freeze_once, u_freeze_allocator);
         return size != 0 ? active.resize(ptr, size) : NULL;

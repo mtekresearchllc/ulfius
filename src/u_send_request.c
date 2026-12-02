@@ -103,7 +103,7 @@ static size_t ulfius_write_body(void * contents, size_t size, size_t nmemb, void
     }
   }
   if (cur_size) {
-    body_data->data = ulfius_realloc(body_data->data, body_data->size + cur_size + 1);
+    body_data->data = u_realloc(body_data->data, body_data->size + cur_size + 1);
     if(body_data->data == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for body_data->data");
       return 0;
@@ -205,7 +205,7 @@ int ulfius_send_http_request(const struct _u_request * request, struct _u_respon
   }
   if (res == U_OK && response != NULL) {
     if (body_data.data != NULL && body_data.size) {
-      response->binary_body = ulfius_malloc(body_data.size);
+      response->binary_body = u_malloc(body_data.size);
       if (response->binary_body == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for response->binary_body");
         u_free(body_data.data);
@@ -243,7 +243,7 @@ int ulfius_send_http_request_with_limit(const struct _u_request * request, struc
   }
   if (res == U_OK && response != NULL) {
     if (body_data.data != NULL && body_data.size) {
-      response->binary_body = ulfius_malloc(body_data.size);
+      response->binary_body = u_malloc(body_data.size);
       if (response->binary_body == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for response->binary_body");
         u_free(body_data.data);

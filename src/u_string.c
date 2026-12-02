@@ -114,7 +114,7 @@ char *u_strndup(const char *source, size_t length)
         if (!source || length == SIZE_MAX) {
                 return NULL;
         }
-        copy = ulfius_malloc(length + 1);
+        copy = u_malloc(length + 1);
         if (copy) {
                 memcpy(copy, source, length);
                 copy[length] = '\0';
@@ -143,7 +143,7 @@ char *u_vprintf(const char *format, va_list arguments)
         if (length < 0 || (size_t)length == SIZE_MAX) {
                 return NULL;
         }
-        buffer = ulfius_malloc((size_t)length + 1);
+        buffer = u_malloc((size_t)length + 1);
         if (!buffer) {
                 return NULL;
         }
@@ -186,7 +186,7 @@ char *u_appendf(char *source, const char *format, ...)
                 source_length = u_strlen(source);
                 suffix_length = strlen(suffix);
                 if (source_length <= SIZE_MAX - suffix_length - 1) {
-                        result = ulfius_malloc(source_length + suffix_length + 1);
+                        result = u_malloc(source_length + suffix_length + 1);
                         if (result) {
                                 if (source_length) {
                                         memcpy(result, source, source_length);
@@ -230,7 +230,7 @@ char *u_replace(const char *source, const char *needle, const char *replacement)
                 }
                 cursor = match + needle_length;
         }
-        result = ulfius_malloc(length + 1);
+        result = u_malloc(length + 1);
         if (!result) {
                 return NULL;
         }

@@ -36,16 +36,16 @@ char * print_map(const struct _u_map * map) {
     for (i=0; keys[i] != NULL; i++) {
       value = u_map_get(map, keys[i]);
       len = snprintf(NULL, 0, "key is %s, value is %s", keys[i], value);
-      line = ulfius_malloc((size_t)(len+1));
+      line = u_malloc((size_t)(len+1));
       snprintf(line, (size_t)(len+1), "key is %s, value is %s", keys[i], value);
       if (to_return != NULL) {
         len = (int)(u_strlen(to_return) + u_strlen(line) + 1);
-        to_return = ulfius_realloc(to_return, (size_t)(len+1));
+        to_return = u_realloc(to_return, (size_t)(len+1));
         if (u_strlen(to_return) > 0) {
           strcat(to_return, "\n");
         }
       } else {
-        to_return = ulfius_malloc((u_strlen(line) + 1));
+        to_return = u_malloc((u_strlen(line) + 1));
         to_return[0] = 0;
       }
       strcat(to_return, line);

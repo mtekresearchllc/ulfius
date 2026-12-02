@@ -87,8 +87,6 @@ $ pkg-config --libs libulfius
 
 If you don't or can't have pkg-config for the build, you can set the linker options `-lulfius`.
 
-Ulfius does not require Orcania or Yder.
-
 On your linker command, add Ulfius as a dependency library, e.g. `-lulfius` for gcc.
 
 ### Compiling supplied callbacks
@@ -122,12 +120,12 @@ Ulfius uses libc allocation by default. Configure an alternative allocator befor
 any Ulfius operation or worker thread starts:
 
 ```c
-int ulfius_set_alloc_funcs(ulfius_malloc_t allocate,
-                          ulfius_realloc_t resize, ulfius_free_t release);
-void ulfius_get_alloc_funcs(ulfius_malloc_t *allocate,
-                           ulfius_realloc_t *resize, ulfius_free_t *release);
-void *ulfius_malloc(size_t size);
-void *ulfius_realloc(void *ptr, size_t size);
+int u_set_alloc_funcs(u_malloc_t allocate,
+                      u_realloc_t resize, u_free_t release);
+void u_get_alloc_funcs(u_malloc_t *allocate,
+                       u_realloc_t *resize, u_free_t *release);
+void *u_malloc(size_t size);
+void *u_realloc(void *ptr, size_t size);
 void u_free(void *ptr);
 ```
 
@@ -142,10 +140,10 @@ threads or forking; only async-signal-safe operations are permitted in the child
 a multithreaded process before exec.
 
 Allocation callbacks must support `realloc(NULL, size)` and preserve the original
-allocation on failure. `ulfius_malloc(0)` returns NULL without calling a hook.
-`ulfius_realloc(ptr, 0)` returns NULL **without freeing ptr**. `u_free(NULL)` calls
+allocation on failure. `u_malloc(0)` returns NULL without calling a hook.
+`u_realloc(ptr, 0)` returns NULL **without freeing ptr**. `u_free(NULL)` calls
 no hook. Release Ulfius-owned values with `u_free`, including buffers supplied to
-WebSocket extensions. Do not mix these allocations with Orcania's allocator.
+WebSocket extensions.
 
 Ulfius leaves libcurl and Jansson global allocators unchanged. Jansson objects
 remain in the application's Jansson allocation domain; JSON bodies are serialized
@@ -158,11 +156,47 @@ initializations share one internal libcurl initialization and the final close
 releases it. An unmatched close does nothing. Applications using libcurl directly
 must still pair their own initialization and cleanup calls.
 
+For example, an application that provides allocation hooks can register them
+at startup. This example uses the standard C functions. Each successful
+global initialization has a matching close, including on allocation failure.
+
+```c
+#include <stdlib.h>
+#include <ulfius.h>
+
+int main(void)
+{
+        if (u_set_alloc_funcs(malloc, realloc, free) != U_OK ||
+            ulfius_global_init() != U_OK) {
+                return EXIT_FAILURE;
+        }
+        char *buffer = u_malloc(128);
+        if (buffer == NULL) {
+                ulfius_global_close();
+                return EXIT_FAILURE;
+        }
+        /* Use the buffer here. */
+        u_free(buffer);
+        ulfius_global_close();
+        return EXIT_SUCCESS;
+}
+```
+
+When reading a JSON response, release the reference returned by the response
+getter with Jansson. Ulfius manages the serialized body as part of the response.
+
+```c
+json_t *body = ulfius_get_json_body_response(response, NULL);
+if (body != NULL) {
+        /* Read fields from body here. */
+        json_decref(body);
+}
+```
+
 For libmicrohttpd older than 0.9.61, response bodies are copied before Ulfius frees
 them. Newer versions use the Ulfius free callback. `mhd_response_copy_data` remains
-for structure layout compatibility but is ignored. WebSocket collection fields now
-use the opaque `u_pointer_list_t`; applications must not manipulate these private
-collections with Orcania functions. Public structure field offsets are unchanged,
+for structure layout compatibility but is ignored. WebSocket collection fields
+use the opaque `u_pointer_list_t` and are managed internally. Public structure field offsets are unchanged,
 but consumers must rebuild for the new major version and migrate allocator hooks.
 
 Data structures allocated have their specific cleanup functions. To free pointer allocated, you should use the function `u_free` that is intended to use your memory management functions.
@@ -1643,7 +1677,7 @@ int websocket_extension_server_match(const char * extension_client,
 int websocket_extension_client_match(const char * extension_server, void * user_data, void ** context);
 ```
 
-The callback function `websocket_extension_message_out_perform` can modify the message data and data length and the RSV flags. The callback function `websocket_extension_message_in_perform` can modify the message data only. Inside these functions, `data_in` and `data_len_in` are the current data, your extension callback function must update `data_out` with a `ulfius_malloc`-allocated data and set the new data length using `data_len_out` and return `U_OK` on success.
+The callback function `websocket_extension_message_out_perform` can modify the message data and data length and the RSV flags. The callback function `websocket_extension_message_in_perform` can modify the message data only. Inside these functions, `data_in` and `data_len_in` are the current data, your extension callback function must update `data_out` with a `u_malloc`-allocated data and set the new data length using `data_len_out` and return `U_OK` on success.
 If your function doesn't return `U_OK`, the message data won't be updated and `data_out` won't be free'd if set.
 
 You can call `ulfius_add_websocket_extension_message_perform` or `ulfius_add_websocket_client_extension_message_perform` multiple times for a websocket definition. In that case the extension callbacks function will be called in the same order for the `websocket_extension_message_out_perform` callbacks, and in reverse order for the `websocket_extension_message_in_perform` callbacks.

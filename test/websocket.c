@@ -623,7 +623,7 @@ int websocket_extension3_message_out_perform(const uint8_t opcode, const uint64_
   if (u_strlen(MESSAGE_SERVER) == data_len_in) {
     ck_assert_int_ne(0, memcmp(MESSAGE_SERVER, data_in, MIN(data_len_in, u_strlen(MESSAGE_SERVER))));
   }
-  *data_out = ulfius_malloc(data_len_in);
+  *data_out = u_malloc(data_len_in);
   memcpy(*data_out, data_in, data_len_in);
   *data_len_out = data_len_in;
   return U_OK;
@@ -637,7 +637,7 @@ int websocket_extension3_message_in_perform(const uint8_t opcode, const uint64_t
   if (u_strlen(MESSAGE_SERVER) == data_len_in) {
     ck_assert_int_ne(0, memcmp(MESSAGE_SERVER, data_in, MIN(data_len_in, u_strlen(MESSAGE_SERVER))));
   }
-  *data_out = ulfius_malloc(data_len_in);
+  *data_out = u_malloc(data_len_in);
   memcpy(*data_out, data_in, data_len_in);
   *data_len_out = data_len_in;
   return U_OK;
@@ -650,7 +650,7 @@ int websocket_extension4_message_out_perform(const uint8_t opcode, const uint64_
   UNUSED(context);
   ck_assert_int_eq(u_strlen(MESSAGE_SERVER), data_len_in);
   ck_assert_int_eq(0, memcmp(MESSAGE_SERVER, data_in, MIN(data_len_in, u_strlen(MESSAGE_SERVER))));
-  *data_out = ulfius_malloc(data_len_in);
+  *data_out = u_malloc(data_len_in);
   memcpy(*data_out, data_in, data_len_in);
   *data_len_out = data_len_in;
   return U_OK;
@@ -663,7 +663,7 @@ int websocket_extension4_message_in_perform(const uint8_t opcode, const uint64_t
   UNUSED(context);
   ck_assert_int_eq(u_strlen(MESSAGE_SERVER), data_len_in);
   ck_assert_int_eq(0, memcmp(MESSAGE_SERVER, data_in, MIN(data_len_in, u_strlen(MESSAGE_SERVER))));
-  *data_out = ulfius_malloc(data_len_in);
+  *data_out = u_malloc(data_len_in);
   memcpy(*data_out, data_in, data_len_in);
   *data_len_out = data_len_in;
   return U_OK;
@@ -842,7 +842,7 @@ int websocket_extension_message_out_deflate_test(const uint8_t opcode,
       
       ret = U_OK;
       do {
-        if ((*data_out = ulfius_realloc(*data_out, (*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
+        if ((*data_out = u_realloc(*data_out, (*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
           deflate_context->defstream.avail_out = _U_W_BUFF_LEN;
           deflate_context->defstream.next_out = ((Bytef *)*data_out)+(*data_len_out);
           int res;
@@ -865,7 +865,7 @@ int websocket_extension_message_out_deflate_test(const uint8_t opcode,
       
       // https://github.com/madler/zlib/issues/149
       if (U_OK == ret && Z_BLOCK == deflate_context->deflate_mask) {
-        if ((*data_out = ulfius_realloc(*data_out, (*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
+        if ((*data_out = u_realloc(*data_out, (*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
           deflate_context->defstream.avail_out = _U_W_BUFF_LEN;
           deflate_context->defstream.next_out = ((Bytef *)*data_out)+(*data_len_out);
           switch (deflate(&deflate_context->defstream, Z_FULL_FLUSH)) {
@@ -931,7 +931,7 @@ int websocket_extension_message_in_inflate_test(const uint8_t opcode,
     if (deflate_context != NULL) {
       *data_out = NULL;
       *data_len_out = 0;
-      if ((data_in_suffix = ulfius_malloc(data_len_in+4)) != NULL) {
+      if ((data_in_suffix = u_malloc(data_len_in+4)) != NULL) {
         memcpy(data_in_suffix, data_in, data_len_in);
         memcpy(data_in_suffix+data_len_in, suffix, 4);
         
@@ -940,7 +940,7 @@ int websocket_extension_message_in_inflate_test(const uint8_t opcode,
         
         ret = U_OK;
         do {
-          if ((*data_out = ulfius_realloc(*data_out, (*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
+          if ((*data_out = u_realloc(*data_out, (*data_len_out)+_U_W_BUFF_LEN)) != NULL) {
             deflate_context->infstream.avail_out = _U_W_BUFF_LEN;
             deflate_context->infstream.next_out = ((Bytef *)*data_out)+(*data_len_out);
             switch (inflate(&deflate_context->infstream, deflate_context->inflate_mask)) {
@@ -977,7 +977,7 @@ int websocket_extension_message_in_inflate_test(const uint8_t opcode,
   } else {
     // If RSV1 flag isn't set, copy data as is (as seen in firefox)
     *data_len_out = data_len_in;
-    *data_out = ulfius_malloc(data_len_in);
+    *data_out = u_malloc(data_len_in);
     if (*data_out != NULL) {
       memcpy(*data_out, data_in, data_len_in);
       ret = U_OK;
@@ -1513,7 +1513,7 @@ int main(void)
   int number_failed;
   Suite *s;
   SRunner *sr;
-  if (ulfius_set_alloc_funcs(malloc, fail_registry_resize, free) != U_OK) return EXIT_FAILURE;
+  if (u_set_alloc_funcs(malloc, fail_registry_resize, free) != U_OK) return EXIT_FAILURE;
   ulfius_global_init();
   s = ulfius_suite();
   sr = srunner_create(s);

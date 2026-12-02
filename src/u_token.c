@@ -49,7 +49,7 @@ size_t u_split_string(const char *value, const char *separator, char ***output)
         if (count >= SIZE_MAX / sizeof(*values)) {
                 return 0;
         }
-        values = ulfius_malloc((count + 1) * sizeof(*values));
+        values = u_malloc((count + 1) * sizeof(*values));
         if (!values) {
                 return 0;
         }

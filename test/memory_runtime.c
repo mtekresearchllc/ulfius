@@ -47,13 +47,13 @@ static void release(void *ptr)
 
 int main(int argc, char **argv)
 {
-        REQUIRE(ulfius_set_alloc_funcs(allocate, resize, release) == U_OK);
+        REQUIRE(u_set_alloc_funcs(allocate, resize, release) == U_OK);
         if (argc == 2) {
-                if (!strcmp(argv[1], "malloc")) REQUIRE(ulfius_malloc(0) == NULL);
-                else if (!strcmp(argv[1], "realloc")) REQUIRE(ulfius_realloc(NULL, 0) == NULL);
+                if (!strcmp(argv[1], "malloc")) REQUIRE(u_malloc(0) == NULL);
+                else if (!strcmp(argv[1], "realloc")) REQUIRE(u_realloc(NULL, 0) == NULL);
                 else u_free(NULL);
                 REQUIRE(hook_calls == 0);
-                REQUIRE(ulfius_set_alloc_funcs(NULL, NULL, NULL) == U_ERROR);
+                REQUIRE(u_set_alloc_funcs(NULL, NULL, NULL) == U_ERROR);
                 return EXIT_SUCCESS;
         }
         ulfius_global_close();
@@ -66,7 +66,7 @@ int main(int argc, char **argv)
 #endif
         REQUIRE(ulfius_global_init() == U_OK);
         REQUIRE(ulfius_global_init() == U_OK);
-        REQUIRE(ulfius_set_alloc_funcs(NULL, NULL, NULL) == U_ERROR);
+        REQUIRE(u_set_alloc_funcs(NULL, NULL, NULL) == U_ERROR);
         ulfius_global_close();
 #ifndef U_DISABLE_CURL
         REQUIRE(init_calls == 2 && close_calls == 0);

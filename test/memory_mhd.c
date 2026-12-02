@@ -93,7 +93,7 @@ int main(void)
         void *buffer;
         int failure;
 
-        REQUIRE(ulfius_set_alloc_funcs(allocate, resize, release) == U_OK);
+        REQUIRE(u_set_alloc_funcs(allocate, resize, release) == U_OK);
         for (failure = 0; failure < 2; failure++) {
                 fail_after = failure;
                 REQUIRE(u_mhd_copy_basic_auth(NULL, &request) == U_ERROR_MEMORY);
@@ -111,7 +111,7 @@ int main(void)
         u_free(request.auth_basic_password);
         for (failure = 0; failure < 2; failure++) {
                 fail_response = failure;
-                buffer = ulfius_malloc(8);
+                buffer = u_malloc(8);
                 response = u_mhd_response(8, &buffer);
                 REQUIRE(buffer == NULL);
                 REQUIRE((response == NULL) == failure);

@@ -99,30 +99,30 @@ static void *test_realloc(void *pointer, size_t size)
 
 static void test_memory_contract(void)
 {
-        ulfius_malloc_t malloc_fn;
-        ulfius_realloc_t realloc_fn;
-        ulfius_free_t free_fn;
+        u_malloc_t malloc_fn;
+        u_realloc_t realloc_fn;
+        u_free_t free_fn;
         void *pointer;
         size_t calls;
 
-        REQUIRE(ulfius_set_alloc_funcs(test_malloc, NULL, test_free) == U_ERROR_PARAMS);
-        REQUIRE(ulfius_set_alloc_funcs(NULL, NULL, NULL) == U_OK);
-        REQUIRE(ulfius_set_alloc_funcs(test_malloc, test_realloc, test_free) == U_OK);
-        ulfius_get_alloc_funcs(&malloc_fn, &realloc_fn, &free_fn);
+        REQUIRE(u_set_alloc_funcs(test_malloc, NULL, test_free) == U_ERROR_PARAMS);
+        REQUIRE(u_set_alloc_funcs(NULL, NULL, NULL) == U_OK);
+        REQUIRE(u_set_alloc_funcs(test_malloc, test_realloc, test_free) == U_OK);
+        u_get_alloc_funcs(&malloc_fn, &realloc_fn, &free_fn);
         REQUIRE(malloc_fn == test_malloc && realloc_fn == test_realloc && free_fn == test_free);
-        ulfius_get_alloc_funcs(NULL, NULL, NULL);
+        u_get_alloc_funcs(NULL, NULL, NULL);
         calls = hook_calls;
-        REQUIRE(ulfius_malloc(0) == NULL);
+        REQUIRE(u_malloc(0) == NULL);
         REQUIRE(hook_calls == calls);
-        REQUIRE(ulfius_set_alloc_funcs(NULL, NULL, NULL) == U_ERROR);
-        pointer = ulfius_malloc(8);
+        REQUIRE(u_set_alloc_funcs(NULL, NULL, NULL) == U_ERROR);
+        pointer = u_malloc(8);
         REQUIRE(pointer != NULL);
         calls = hook_calls;
-        REQUIRE(ulfius_realloc(pointer, 0) == NULL);
+        REQUIRE(u_realloc(pointer, 0) == NULL);
         u_free(NULL);
         REQUIRE(hook_calls == calls && live_blocks == 1);
         fail_after = 0;
-        REQUIRE(ulfius_realloc(pointer, 32) == NULL);
+        REQUIRE(u_realloc(pointer, 32) == NULL);
         REQUIRE(live_blocks == 1);
         fail_after = -1;
         u_free(pointer);
@@ -240,8 +240,8 @@ static void test_base64(void)
 static void test_lists(void)
 {
         u_pointer_list_t list;
-        void *first = ulfius_malloc(1);
-        void *second = ulfius_malloc(1);
+        void *first = u_malloc(1);
+        void *second = u_malloc(1);
         void **storage;
 
         REQUIRE(first && second);

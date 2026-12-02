@@ -184,7 +184,7 @@ static int ulfius_validate_instance(const struct _u_instance * u_instance) {
  * Internal method used to duplicate the full url before it's manipulated and modified by MHD
  */
 void * ulfius_uri_logger (void * cls, const char * uri) {
-  struct connection_info_struct * con_info = ulfius_malloc (sizeof (struct connection_info_struct));
+  struct connection_info_struct * con_info = u_malloc (sizeof (struct connection_info_struct));
   UNUSED(cls);
 
   if (con_info != NULL) {
@@ -192,7 +192,7 @@ void * ulfius_uri_logger (void * cls, const char * uri) {
     con_info->callback_first_iteration = 1;
     con_info->u_instance = NULL;
     u_map_init(&con_info->map_url_initial);
-    con_info->request = ulfius_malloc(sizeof(struct _u_request));
+    con_info->request = u_malloc(sizeof(struct _u_request));
     if (con_info->request == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for con_info->request");
       u_free(con_info);
@@ -236,7 +236,7 @@ static int ulfius_get_body_from_response(struct _u_response * response, void ** 
   } else {
     if (response->binary_body != NULL && response->binary_body_length > 0) {
       // The user sent a binary response
-      *response_buffer = ulfius_malloc(response->binary_body_length);
+      *response_buffer = u_malloc(response->binary_body_length);
       if (*response_buffer == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for response_buffer");
         response->status = MHD_HTTP_INTERNAL_SERVER_ERROR;
@@ -270,7 +270,7 @@ void mhd_redirect_log(void * arg, const char * fmt, va_list ap) {
   new_fmt = u_printf("MHD - %s", fmt);
   if ((v_out = vsnprintf(NULL, 0, new_fmt, args_cpy)) >= 0) {
     out_len = (size_t)v_out;
-    out = ulfius_malloc((out_len+1));
+    out = u_malloc((out_len+1));
     if (out != NULL) {
       vsnprintf(out, (out_len+1), new_fmt, args_cpy2);
       ulfius_log_message(ULFIUS_LOG_ERROR, "%s", out);
@@ -500,7 +500,7 @@ static int ulfius_webservice_dispatcher (void * cls,
     con_info->max_post_param_size = ((struct _u_instance *)cls)->max_post_param_size;
     con_info->request->http_protocol = u_strdup(version);
     con_info->request->http_verb = u_strdup(method);
-    con_info->request->client_address = ulfius_malloc(sizeof(struct sockaddr));
+    con_info->request->client_address = u_malloc(sizeof(struct sockaddr));
     if (con_info->request->client_address == NULL || con_info->request->http_verb == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating client_address or http_verb");
       return MHD_NO;
@@ -541,7 +541,7 @@ static int ulfius_webservice_dispatcher (void * cls,
     }
 
     if (body_len >= con_info->request->binary_body_length) {
-      con_info->request->binary_body = ulfius_realloc(con_info->request->binary_body, body_len);
+      con_info->request->binary_body = u_realloc(con_info->request->binary_body, body_len);
       if (con_info->request->binary_body == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for con_info->request->binary_body");
         return MHD_NO;
@@ -566,9 +566,9 @@ static int ulfius_webservice_dispatcher (void * cls,
 
     // Set to default_endpoint if no match
     if ((current_endpoint_list == NULL || current_endpoint_list[0] == NULL) && ((struct _u_instance *)cls)->default_endpoint != NULL && ((struct _u_instance *)cls)->default_endpoint->callback_function != NULL) {
-      current_endpoint_list = ulfius_realloc(current_endpoint_list, 2*sizeof(struct _u_endpoint *));
+      current_endpoint_list = u_realloc(current_endpoint_list, 2*sizeof(struct _u_endpoint *));
       if (current_endpoint_list != NULL) {
-        if ((current_endpoint_list[0] = ulfius_malloc(sizeof(struct _u_endpoint))) != NULL) {
+        if ((current_endpoint_list[0] = u_malloc(sizeof(struct _u_endpoint))) != NULL) {
           if (ulfius_copy_endpoint(current_endpoint_list[0], ((struct _u_instance *)cls)->default_endpoint) != U_OK) {
             ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error ulfius_copy_endpoint for current_endpoint_list[0]");
           }
@@ -583,7 +583,7 @@ static int ulfius_webservice_dispatcher (void * cls,
     }
 
     if (current_endpoint_list[0] != NULL) {
-      response = ulfius_malloc(sizeof(struct _u_response));
+      response = u_malloc(sizeof(struct _u_response));
       if (response == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating response");
         mhd_ret = MHD_NO;
@@ -638,7 +638,7 @@ static int ulfius_webservice_dispatcher (void * cls,
 #ifndef U_DISABLE_WEBSOCKET
           } else if (((struct _websocket_handle *)response->websocket_handle)->websocket_manager_callback != NULL ||
                      ((struct _websocket_handle *)response->websocket_handle)->websocket_incoming_message_callback != NULL) {
-            struct _websocket * websocket = ulfius_malloc(sizeof(struct _websocket));
+            struct _websocket * websocket = u_malloc(sizeof(struct _websocket));
             int websocket_has_error = 0;
             if (websocket != NULL && ulfius_init_websocket(websocket) == U_OK) {
               // if the session is a valid websocket request,
@@ -1342,7 +1342,7 @@ struct _u_endpoint * ulfius_duplicate_endpoint_list(const struct _u_endpoint * e
 
   if (endpoint_list != NULL) {
     for (i=0; endpoint_list[i].http_method != NULL; i++) {
-      if ((to_return = ulfius_realloc(to_return, (i+1)*sizeof(struct _u_endpoint *))) == NULL) {
+      if ((to_return = u_realloc(to_return, (i+1)*sizeof(struct _u_endpoint *))) == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for duplicate_endpoint_list.to_return");
         return NULL;
       } else {
@@ -1390,7 +1390,7 @@ int ulfius_add_endpoint(struct _u_instance * u_instance, const struct _u_endpoin
     if (ulfius_is_valid_endpoint(u_endpoint, 0)) {
       if (u_instance->endpoint_list == NULL) {
         // No endpoint, create a list with 2 endpoints so the last one is an empty one
-        u_instance->endpoint_list = ulfius_malloc(2 * sizeof(struct _u_endpoint));
+        u_instance->endpoint_list = u_malloc(2 * sizeof(struct _u_endpoint));
         if (u_instance->endpoint_list == NULL) {
           ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - ulfius_add_endpoint, Error allocating memory for u_instance->endpoint_list");
           return U_ERROR_MEMORY;
@@ -1398,7 +1398,7 @@ int ulfius_add_endpoint(struct _u_instance * u_instance, const struct _u_endpoin
         u_instance->nb_endpoints = 1;
       } else {
         u_instance->nb_endpoints++;
-        u_instance->endpoint_list = ulfius_realloc(u_instance->endpoint_list, ((size_t)u_instance->nb_endpoints + 1) * sizeof(struct _u_endpoint));
+        u_instance->endpoint_list = u_realloc(u_instance->endpoint_list, ((size_t)u_instance->nb_endpoints + 1) * sizeof(struct _u_endpoint));
         if (u_instance->endpoint_list == NULL) {
           ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - ulfius_add_endpoint, Error reallocating memory for u_instance->endpoint_list");
           return U_ERROR_MEMORY;
@@ -1469,7 +1469,7 @@ int ulfius_remove_endpoint(struct _u_instance * u_instance, const struct _u_endp
           u_instance->endpoint_list[j] = u_instance->endpoint_list[j+1];
         }
         u_instance->nb_endpoints--;
-        u_instance->endpoint_list = ulfius_realloc(u_instance->endpoint_list, ((size_t)u_instance->nb_endpoints + 1)*sizeof(struct _u_endpoint));
+        u_instance->endpoint_list = u_realloc(u_instance->endpoint_list, ((size_t)u_instance->nb_endpoints + 1)*sizeof(struct _u_endpoint));
         if (u_instance->endpoint_list == NULL) {
           ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - ulfius_add_endpoint, Error reallocating memory for u_instance->endpoint_list");
           ret = U_ERROR_MEMORY;
@@ -1564,7 +1564,7 @@ int ulfius_set_default_endpoint(struct _u_instance * u_instance,
                                          void * user_data) {
   if (u_instance != NULL && callback_function != NULL) {
     if (u_instance->default_endpoint == NULL) {
-      u_instance->default_endpoint = ulfius_malloc(sizeof(struct _u_endpoint));
+      u_instance->default_endpoint = u_malloc(sizeof(struct _u_endpoint));
       if (u_instance->default_endpoint == NULL) {
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_instance->default_endpoint");
         return U_ERROR_MEMORY;
@@ -1658,7 +1658,7 @@ UNUSED(network_type);
     u_instance->endpoint_list = NULL;
     u_instance->websocket_handler = NULL;
     u_instance->default_endpoint = NULL;
-    u_instance->default_headers = ulfius_malloc(sizeof(struct _u_map));
+    u_instance->default_headers = u_malloc(sizeof(struct _u_map));
     u_instance->mhd_response_copy_data = 0;
     u_instance->check_utf8 = 1;
     if (u_instance->default_headers == NULL) {
@@ -1675,7 +1675,7 @@ UNUSED(network_type);
     u_instance->use_client_cert_auth = 0;
 #endif
 #ifndef U_DISABLE_WEBSOCKET
-    u_instance->websocket_handler = ulfius_malloc(sizeof(struct _websocket_handler));
+    u_instance->websocket_handler = u_malloc(sizeof(struct _websocket_handler));
     if (u_instance->websocket_handler == NULL) {
       ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for u_instance->websocket_handler");
       ulfius_clean_instance(u_instance);
@@ -1819,7 +1819,7 @@ static char to_hex(char code) {
 char * ulfius_url_encode(const char * str) {
   char * pstr = (char*)str, * buf = NULL, * pbuf = NULL;
   if (str != NULL) {
-    buf = ulfius_malloc(u_strlen(str) * 3 + 1);
+    buf = u_malloc(u_strlen(str) * 3 + 1);
     if (buf != NULL) {
       pbuf = buf;
       while (* pstr) {
@@ -1853,7 +1853,7 @@ char * ulfius_url_encode(const char * str) {
 char * ulfius_url_decode(const char * str) {
   char * pstr = (char*)str, * buf = NULL, * pbuf = NULL;
   if (str != NULL) {
-    buf = ulfius_malloc(u_strlen(str) + 1);
+    buf = u_malloc(u_strlen(str) + 1);
     if (buf != NULL) {
       pbuf = buf;
       while (* pstr) {

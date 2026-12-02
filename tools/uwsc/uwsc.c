@@ -81,7 +81,7 @@ static char * read_file(const char * filename, size_t * filesize) {
         *filesize = length;
       }
       fseek (f, 0, SEEK_SET);
-      buffer = ulfius_malloc (length + 1);
+      buffer = u_malloc (length + 1);
       if (buffer != NULL) {
         if (fread (buffer, 1, length, f)) {
           buffer[length] = '\0';
@@ -232,10 +232,10 @@ static int init_config(struct _config * config) {
     config->extensions = NULL;
     config->request = NULL;
     config->response = NULL;
-    if ((config->request = ulfius_malloc(sizeof(struct _u_request))) == NULL) {
+    if ((config->request = u_malloc(sizeof(struct _u_request))) == NULL) {
       return 0;
     }
-    if ((config->response = ulfius_malloc(sizeof(struct _u_response))) == NULL) {
+    if ((config->response = u_malloc(sizeof(struct _u_response))) == NULL) {
       return 0;
     }
     if (ulfius_init_request(config->request) != U_OK) {
@@ -298,7 +298,7 @@ int main (int argc, char ** argv) {
   my_ignorance.sa_flags = SA_RESTART;
 
   sigaction(SIGPIPE, &my_ignorance, NULL);
-  config = ulfius_malloc(sizeof(struct _config));
+  config = u_malloc(sizeof(struct _config));
   if (config == NULL || !init_config(config)) {
     fprintf(stderr, "Error initialize configuration\n");
     exit_program(NULL, 1);

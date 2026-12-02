@@ -16,10 +16,15 @@ struct _u_pointer_list {
 #if defined(__GNUC__)
 #pragma GCC visibility push(hidden)
 #endif
+/** @brief Initialize an empty pointer list. */
 void u_pointer_list_init(u_pointer_list_t *list);
+/** @brief Return the number of items, or zero for a NULL list. */
 size_t u_pointer_list_size(const u_pointer_list_t *list);
+/** @brief Return the stored pointer at index, or NULL if the index is out of range. */
 void *u_pointer_list_get_at(const u_pointer_list_t *list, size_t index);
+/** @brief Append an item and return 1 on success. On failure the list retains its contents. */
 int u_pointer_list_append(u_pointer_list_t *list, void *item);
+/** @brief Call destroy on each item if supplied, then free the backing array and empty the list. */
 void u_pointer_list_clean_free(u_pointer_list_t *list, void (*destroy)(void *));
 #if defined(__GNUC__)
 #pragma GCC visibility pop
