@@ -41,16 +41,10 @@ For example, to install all the external dependencies on Debian Stretch, run as 
 
 ### Good ol' Makefile
 
-Download Orcania and Ulfius source code from GitHub, install Orcania, then Ulfius:
-
-Last Orcania release: [https://github.com/babelouest/orcania/releases/latest/](https://github.com/babelouest/orcania/releases/latest/)
-Last Ulfius release: [https://github.com/mtekresearchllc/ulfius/releases/latest/](https://github.com/mtekresearchllc/ulfius/releases/latest/)
-
-**Note: Make sure all the previous installed version of those libraries, via a package manager for example, are removed.**
+Download [Ulfius](https://github.com/mtekresearchllc/ulfius/releases/latest/)
+and build it with Make.
 
 ```shell
-$ cd <orcania_source>
-$ make && sudo make install
 $ cd <ulfius_source>
 $ make && sudo make install
 ```
@@ -65,7 +59,7 @@ $ make CURLFLAG=1
 
 If libcurl functions are disabled, `libcurl4-gnutls-dev` is no longer mandatory for install.
 
-To disable libjansson functions, append the option `JANSSONFLAG=1` to the make command when you build Ulfius and Orcania:
+To disable libjansson functions, append the option `JANSSONFLAG=1` to the make command when you build Ulfius:
 
 ```shell
 $ make JANSSONFLAG=1
@@ -127,7 +121,8 @@ Install the new library, then check each application's ELF dynamic dependency li
 `readelf -d /path/to/application`. A `NEEDED` entry for `[libulfius.so]`
 means the loader uses the unversioned name. Rebuild any such binaries linked
 against 2.7 before restarting them. Applications linked to `[libulfius.so.2.7]`
-can continue using the versioned library. See the [logging migration notes](CHANGELOG.md#migrating-logging-from-yder).
+can continue using the versioned library. See the [logging migration notes](CHANGELOG.md#migrating-logging-from-yder)
+and [allocator hook migration instructions](API.md#memory-management).
 
 #### Embedded and non-POSIX targets
 
@@ -155,7 +150,7 @@ Those two options are exclusive, you can't use them both at the same time.
 
 #### Installation directory
 
-By default, the shared libraries and the header files will be installed in the `/usr/local` location. To change this setting, you can modify the `DESTDIR` value in `src/Makefile` and `lib/orcania/src/Makefile`.
+By default, the shared libraries and the header files will be installed in the `/usr/local` location. To change this setting, you can modify the `DESTDIR` value in the `src/Makefile` file.
 
 ```shell
 $ make DESTDIR=/tmp install # to install ulfius in /tmp/lib for example

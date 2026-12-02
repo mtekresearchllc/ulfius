@@ -1,7 +1,8 @@
 # Ulfius HTTP Framework
 
 Applications upgrading from 2.7 can find the logging API changes in the
-[3.0.0 migration notes](CHANGELOG.md#migrating-logging-from-yder).
+[3.0.0 migration notes](CHANGELOG.md#migrating-logging-from-yder) and the allocator
+hook changes in [Memory management](API.md#memory-management).
 
 This repository is the MTEK Research continuation of Ulfius, a C HTTP and
 WebSocket framework. Contributions and bug reports are welcome through this
