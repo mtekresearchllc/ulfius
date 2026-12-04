@@ -1,5 +1,7 @@
 # Ulfius API Documentation
 
+Upgrading an application from 2.7? See the [Ulfius 3.0.0 upgrade guide](CHANGELOG.md#upgrading-from-27).
+
 - [Use Ulfius in a C program](#use-ulfius-in-a-c-program)
   - [Header file](#header-file)
   - [Build options](#build-options)
@@ -82,14 +84,24 @@ $ pkg-config --cflags libulfius
 -I/usr/include
 $ # linker flags
 $ pkg-config --libs libulfius
--L/usr/lib -lulfius -lorcania -lyder
+-L/usr/lib -lulfius
 ```
 
-If you don't or can't have pkg-config for the build, you can set the linker options `-lulfius -lorcania -lyder`.
-
-The options `-lorcania` and `-lyder` are not necessary if you don't directly use Orcania or Yder functions. But in doubt, add them anyway.
+If you don't or can't have pkg-config for the build, you can set the linker options `-lulfius`.
 
 On your linker command, add Ulfius as a dependency library, e.g. `-lulfius` for gcc.
+
+### Compiling supplied callbacks
+
+The callbacks in `example_callbacks/` use private support sources. Copy and
+compile `src/u_string.c` and `src/u_token.c` with the callback, and include their
+headers from `include/`. A CMake installation places these four files in
+`share/doc/ulfius/utility_support`; a Make installation installs the library and
+public headers only, so obtain support files from the matching source release.
+These helpers are not exported by the library and are not a supported public API.
+They call the public Ulfius allocator, so do not compile a second `u_memory.c`
+into your application. Optional authentication callbacks retain their documented
+Rhonabwy or Iddawc dependencies.
 
 ## Return values <a name="return-values"></a>
 
@@ -106,16 +118,88 @@ When specified, some functions return `U_OK` on success, and other values otherw
 
 ## Memory management <a name="memory-management"></a>
 
-Ulfius uses the memory allocation functions `malloc/realloc/calloc/free` by default, but you can overwrite this and use any other memory allocation functions of your choice. Use Orcania's functions `o_set_alloc_funcs` and `o_get_alloc_funcs` to set and get memory allocation functions.
+Ulfius uses libc allocation by default. Configure an alternative allocator before
+any Ulfius operation or worker thread starts:
 
-```C
-void o_set_alloc_funcs(o_malloc_t malloc_fn, o_realloc_t realloc_fn, o_free_t free_fn);
-void o_get_alloc_funcs(o_malloc_t * malloc_fn, o_realloc_t * realloc_fn, o_free_t * free_fn);
+```c
+int u_set_alloc_funcs(u_malloc_t allocate,
+                      u_realloc_t resize, u_free_t release);
+void u_get_alloc_funcs(u_malloc_t *allocate,
+                       u_realloc_t *resize, u_free_t *release);
+void *u_malloc(size_t size);
+void *u_realloc(void *ptr, size_t size);
+void u_free(void *ptr);
 ```
 
-Accessing those functions requires you to directly link your application also against the Orcania library. To do so, add `-lorcania` to your linking command.
+All three callbacks must be supplied together; three NULL callbacks restore libc
+before first use. A partial tuple returns `U_ERROR_PARAMS`. The first allocation,
+reallocation, free, or `ulfius_global_init()` permanently freezes the configuration;
+subsequent setters return `U_ERROR`. Even zero-size operations and `u_free(NULL)`
+freeze it. Callbacks and their state must remain valid for process lifetime,
+including cleanup on detached WebSocket threads. The getter does not freeze the
+configuration; its result is final only after first use. Initialize before spawning
+threads or forking; only async-signal-safe operations are permitted in the child of
+a multithreaded process before exec.
 
-If you use a version of `libmicrohttpd` older than `0.9.61`, you need to set the `mhd_response_copy_data = 1` in your `_u_instance` if you use a memory allocator whose allocated return values may not directly be passed to free() or if you want to make sure all free() will always go via your user-provided free callback.
+Allocation callbacks must support `realloc(NULL, size)` and preserve the original
+allocation on failure. `u_malloc(0)` returns NULL without calling a hook.
+`u_realloc(ptr, 0)` returns NULL **without freeing ptr**. `u_free(NULL)` calls
+no hook. Release Ulfius-owned values with `u_free`, including buffers supplied to
+WebSocket extensions.
+
+Ulfius leaves libcurl and Jansson global allocators unchanged. Jansson objects
+remain in the application's Jansson allocation domain; JSON bodies are serialized
+into Ulfius-owned buffers. The supported Jansson minimum is 2.4. JSON body
+serialization failure clears the old body and returns `U_ERROR_MEMORY`;
+WebSocket JSON serialization failure returns that error without sending a frame.
+
+Pair every successful `ulfius_global_init()` with `ulfius_global_close()`. Nested
+initializations share one internal libcurl initialization and the final close
+releases it. An unmatched close does nothing. Applications using libcurl directly
+must still pair their own initialization and cleanup calls.
+
+For example, an application that provides allocation hooks can register them
+at startup. This example uses the standard C functions. Each successful
+global initialization has a matching close, including on allocation failure.
+
+```c
+#include <stdlib.h>
+#include <ulfius.h>
+
+int main(void)
+{
+        if (u_set_alloc_funcs(malloc, realloc, free) != U_OK ||
+            ulfius_global_init() != U_OK) {
+                return EXIT_FAILURE;
+        }
+        char *buffer = u_malloc(128);
+        if (buffer == NULL) {
+                ulfius_global_close();
+                return EXIT_FAILURE;
+        }
+        /* Use the buffer here. */
+        u_free(buffer);
+        ulfius_global_close();
+        return EXIT_SUCCESS;
+}
+```
+
+When reading a JSON response, release the reference returned by the response
+getter with Jansson. Ulfius manages the serialized body as part of the response.
+
+```c
+json_t *body = ulfius_get_json_body_response(response, NULL);
+if (body != NULL) {
+        /* Read fields from body here. */
+        json_decref(body);
+}
+```
+
+For libmicrohttpd older than 0.9.61, response bodies are copied before Ulfius frees
+them. Newer versions use the Ulfius free callback. `mhd_response_copy_data` remains
+for structure layout compatibility but is ignored. WebSocket collection fields
+use the opaque `u_pointer_list_t` and are managed internally. Public structure field offsets are unchanged,
+but consumers must rebuild for the new major version and migrate allocator hooks.
 
 Data structures allocated have their specific cleanup functions. To free pointer allocated, you should use the function `u_free` that is intended to use your memory management functions.
 
@@ -209,8 +293,7 @@ The `struct _u_instance` is defined as:
  * websocket_handler:      handler for the websocket structure
  * file_upload_callback:   callback function to manage file upload by blocks
  * file_upload_cls:        any pointer to pass to the file_upload_callback function
- * mhd_response_copy_data: to choose between MHD_RESPMEM_MUST_COPY and MHD_RESPMEM_MUST_FREE, only if you use MHD < 0.9.61, 
- *                         otherwise this option is skipped because it's useless
+ * mhd_response_copy_data: retained for layout compatibility, ignored
  * check_utf8:             check that all parameters values in the request (url, header and post_body)
  *                         are valid utf8 strings, if a parameter value has non utf8 character, the value
  *                         will be ignored, default 1
@@ -1596,7 +1679,7 @@ int websocket_extension_server_match(const char * extension_client,
 int websocket_extension_client_match(const char * extension_server, void * user_data, void ** context);
 ```
 
-The callback function `websocket_extension_message_out_perform` can modify the message data and data length and the RSV flags. The callback function `websocket_extension_message_in_perform` can modify the message data only. Inside these functions, `data_in` and `data_len_in` are the current data, your extension callback function must update `data_out` with a `o_malloc`'ed data and set the new data length using `data_len_out` and return `U_OK` on success.
+The callback function `websocket_extension_message_out_perform` can modify the message data and data length and the RSV flags. The callback function `websocket_extension_message_in_perform` can modify the message data only. Inside these functions, `data_in` and `data_len_in` are the current data, your extension callback function must update `data_out` with a `u_malloc`-allocated data and set the new data length using `data_len_out` and return `U_OK` on success.
 If your function doesn't return `U_OK`, the message data won't be updated and `data_out` won't be free'd if set.
 
 You can call `ulfius_add_websocket_extension_message_perform` or `ulfius_add_websocket_client_extension_message_perform` multiple times for a websocket definition. In that case the extension callbacks function will be called in the same order for the `websocket_extension_message_out_perform` callbacks, and in reverse order for the `websocket_extension_message_in_perform` callbacks.
@@ -2541,3 +2624,56 @@ The return value for the callback functions must be adapted, instead of U_OK, U_
 If you want more details on the multiple callback functions, check the [documentation](#callback-functions-return-value).
 
 Other functions may have change their name or signature, check the documentation for more information.
+
+## Application logging
+
+Ulfius logging uses an application-installed callback. Logging is disabled until
+registered; it does not open files, initialize syslog, or install a global logger
+in another library. The callback receives severity, formatted text, and the
+application's context pointer. Applications supply their own timestamps, names,
+output destinations and synchronization.
+
+```c
+#include <stdio.h>
+#include <ulfius.h>
+
+static void app_log(void *context, ulfius_log_level_t level, const char *message)
+{
+        FILE *stream = context;
+        fprintf(stream, "[%d] %s\n", (int)level, message);
+}
+
+int main(void)
+{
+        if (ulfius_set_log_callback(ULFIUS_LOG_WARNING, app_log, stderr) != U_OK) {
+                return 1;
+        }
+        /* run application work here */
+        return ulfius_set_log_callback(ULFIUS_LOG_NONE, NULL, NULL) == U_OK ? 0 : 1;
+}
+```
+
+The threshold enables ERROR through the selected level, up to DEBUG. Invalid
+arguments return `U_ERROR_PARAMS` without changing registration. Callbacks run
+synchronously on emitting threads and may run concurrently. Message storage is
+borrowed until callback return; copy it to retain it. Long messages use temporary
+libc-owned storage, independent of application allocator hooks. If formatting or
+allocation fails, the hook receives an ERROR message saying formatting failed.
+TLS setup failure safely discards the message.
+
+Replacing or unregistering a hook waits for all old callbacks to finish. Messages
+arriving during this transition may be dropped. Do not hold a lock/resource that
+callbacks need while calling the setter. The setter cannot be invoked from a
+callback (`U_ERROR`, registration retained), and callbacks must not wait for a
+thread that is changing the hook. Other synchronization errors also retain the
+previous registration. Only successful unregistration permits freeing its context.
+
+Callbacks must not re-enter other Ulfius operations: some emitters already hold
+library locks. Same-thread recursive logging is suppressed. Callbacks reached from
+inside Ulfius must return normally. Only callbacks reached through direct application
+calls to `ulfius_log_message` may use deferred cancellation or `pthread_exit`: the
+logger releases its in-flight reference and temporary storage, but cannot unwind
+an interrupted library operation. Asynchronous cancellation and `longjmp` are unsupported. These
+APIs are not signal-safe. After a multithreaded `fork`, the child must `exec` before
+using logging. Registration is application-owned and process-wide; dependent
+libraries must not replace their application's hook.

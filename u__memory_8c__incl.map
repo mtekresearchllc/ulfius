@@ -1,0 +1,30 @@
+<map id="src/u_memory.c" name="src/u_memory.c">
+<area shape="rect" id="Node000001" title=" " alt="" coords="285,5,398,32"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,155,81,181"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="317,35,83,150,80,145,316,30"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="310,80,373,107"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="343,30,344,66,339,63,340,35"/>
+<area shape="rect" id="Node000004" href="$ulfius_8h.html" title="Ulfius framework." alt="" coords="474,80,537,107"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="370,30,466,73,460,74,370,35"/>
+<area shape="poly" id="edge10_Node000004_Node000002" title=" " alt="" coords="471,99,315,121,97,157,95,152,314,116,476,97"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="104,155,190,181"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="473,103,206,157,204,151,474,98"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="214,155,320,181"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="471,105,324,152,322,147,476,104"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="344,155,443,181"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="489,106,427,148,425,144,484,108"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="467,155,544,181"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="507,105,508,141,503,137,504,109"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="569,155,621,181"/>
+<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="522,105,570,145,565,144,520,110"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="645,155,697,181"/>
+<area shape="poly" id="edge9_Node000004_Node000010" title=" " alt="" coords="535,105,633,149,628,149,534,110"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="722,155,815,181"/>
+<area shape="poly" id="edge11_Node000004_Node000011" title=" " alt="" coords="538,101,710,150,705,150,538,106"/>
+<area shape="rect" id="Node000012" href="$u__memory_8h.html" title=" " alt="" coords="839,155,930,181"/>
+<area shape="poly" id="edge12_Node000004_Node000012" title=" " alt="" coords="538,98,826,153,821,155,537,103"/>
+<area shape="rect" id="Node000014" href="$u__logging_8h.html" title=" " alt="" coords="954,155,1041,181"/>
+<area shape="poly" id="edge14_Node000004_Node000014" title=" " alt="" coords="538,96,705,116,942,154,936,155,705,122,538,101"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="850,229,918,256"/>
+<area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="886,180,886,215,882,212,882,184"/>
+</map>

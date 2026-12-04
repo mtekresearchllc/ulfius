@@ -1,23 +1,33 @@
 <map id="include/ulfius.h" name="include/ulfius.h">
-<area shape="rect" id="Node000001" title="Ulfius framework." alt="" coords="363,5,483,31"/>
-<area shape="rect" id="Node000002" href="$u__private_8h.html" title=" " alt="" coords="350,79,497,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="426,44,426,79,421,79,421,44"/>
-<area shape="rect" id="Node000003" href="$u__map_8c.html" title=" " alt="" coords="5,152,105,177"/>
-<area shape="poly" id="edge8_Node000001_Node000003" title=" " alt="" coords="382,38,85,154,83,149,380,33"/>
-<area shape="rect" id="Node000004" href="$u__request_8c.html" title=" " alt="" coords="130,152,250,177"/>
-<area shape="poly" id="edge9_Node000001_Node000004" title=" " alt="" coords="394,40,327,81,210,154,207,150,325,76,391,36"/>
-<area shape="rect" id="Node000005" href="$u__response_8c.html" title=" " alt="" coords="274,152,405,177"/>
-<area shape="poly" id="edge10_Node000001_Node000005" title=" " alt="" coords="384,39,359,57,340,80,334,98,333,117,338,151,333,152,328,118,329,97,336,77,356,53,381,35"/>
-<area shape="rect" id="Node000006" href="$u__send__request_8c.html" title=" " alt="" coords="429,152,588,177"/>
-<area shape="poly" id="edge11_Node000001_Node000006" title=" " alt="" coords="466,35,491,53,511,77,518,97,519,118,515,152,509,151,514,117,512,98,506,80,488,57,463,39"/>
-<area shape="rect" id="Node000007" href="$u__websocket_8c.html" title=" " alt="" coords="612,152,752,177"/>
-<area shape="poly" id="edge12_Node000001_Node000007" title=" " alt="" coords="457,35,533,76,663,149,660,154,530,81,455,40"/>
-<area shape="rect" id="Node000008" href="$ulfius_8c.html" title=" " alt="" coords="777,152,867,177"/>
-<area shape="poly" id="edge13_Node000001_Node000008" title=" " alt="" coords="469,33,791,149,789,154,467,38"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="351,109,106,156,105,151,350,104"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="374,110,229,154,227,149,372,105"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="401,115,355,154,351,150,398,111"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="449,110,496,150,493,154,446,115"/>
-<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="479,105,641,149,639,154,477,110"/>
-<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="505,104,765,149,777,152,776,157,764,155,504,109"/>
+<area shape="rect" id="Node000001" title="Ulfius framework." alt="" coords="394,5,502,32"/>
+<area shape="rect" id="Node000002" href="$u__mhd_8h.html" title=" " alt="" coords="90,80,206,107"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="379,38,201,82,200,77,383,34"/>
+<area shape="rect" id="Node000003" href="$u__mhd_8c.html" title=" " alt="" coords="5,155,99,181"/>
+<area shape="poly" id="edge14_Node000001_Node000003" title=" " alt="" coords="376,23,298,31,209,41,130,58,100,69,79,82,67,98,59,118,54,155,49,154,54,117,62,96,76,78,98,64,129,53,208,36,297,26,381,22"/>
+<area shape="rect" id="Node000004" href="$ulfius_8c.html" title=" " alt="" coords="123,155,208,181"/>
+<area shape="poly" id="edge19_Node000001_Node000004" title=" " alt="" coords="412,38,331,82,190,157,188,152,328,78,407,40"/>
+<area shape="rect" id="Node000005" href="$u__private_8h.html" title=" " alt="" coords="383,80,513,107"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="450,46,450,81,446,78,446,50"/>
+<area shape="rect" id="Node000006" href="$u__map_8c.html" title=" " alt="" coords="232,155,325,181"/>
+<area shape="poly" id="edge12_Node000001_Node000006" title=" " alt="" coords="417,39,363,82,322,121,291,156,288,152,318,118,360,78,413,42"/>
+<area shape="rect" id="Node000007" href="$u__request_8c.html" title=" " alt="" coords="350,155,461,181"/>
+<area shape="poly" id="edge15_Node000001_Node000007" title=" " alt="" coords="411,39,389,60,373,81,370,100,374,119,396,155,391,153,370,121,364,100,368,79,385,56,406,42"/>
+<area shape="rect" id="Node000008" href="$u__response_8c.html" title=" " alt="" coords="485,155,606,181"/>
+<area shape="poly" id="edge16_Node000001_Node000008" title=" " alt="" coords="485,38,508,56,528,79,537,98,543,119,547,156,543,153,538,120,532,100,523,81,505,60,484,43"/>
+<area shape="rect" id="Node000009" href="$u__send__request_8c.html" title=" " alt="" coords="630,155,776,181"/>
+<area shape="poly" id="edge17_Node000001_Node000009" title=" " alt="" coords="484,38,684,154,678,154,482,43"/>
+<area shape="rect" id="Node000010" href="$u__websocket_8c.html" title=" " alt="" coords="800,155,931,181"/>
+<area shape="poly" id="edge18_Node000001_Node000010" title=" " alt="" coords="494,35,678,104,826,154,821,154,676,109,493,41"/>
+<area shape="rect" id="Node000011" href="$u__logging_8c.html" title=" " alt="" coords="689,80,799,107"/>
+<area shape="poly" id="edge11_Node000001_Node000011" title=" " alt="" coords="515,34,695,79,690,80,515,39"/>
+<area shape="rect" id="Node000012" href="$u__memory_8c.html" title=" " alt="" coords="823,80,937,107"/>
+<area shape="poly" id="edge13_Node000001_Node000012" title=" " alt="" coords="518,29,811,77,826,82,820,82,810,83,517,34"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="122,116,70,156,67,152,117,116"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="156,120,165,155,160,153,153,124"/>
+<area shape="poly" id="edge10_Node000005_Node000004" title=" " alt="" coords="387,111,209,158,208,153,381,111"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="407,113,309,157,308,151,402,114"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="435,119,414,156,411,152,431,121"/>
+<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="478,114,531,155,526,154,476,119"/>
+<area shape="poly" id="edge8_Node000005_Node000009" title=" " alt="" coords="507,109,661,154,655,154,506,114"/>
+<area shape="poly" id="edge9_Node000005_Node000010" title=" " alt="" coords="529,106,802,155,796,156,528,111"/>
 </map>

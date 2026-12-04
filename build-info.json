@@ -1,7 +1,8 @@
 {
-  "version": "2.7.17",
+  "version": "3.0.0",
   "source_repository": "https://github.com/mtekresearchllc/ulfius",
-  "source_commit": "f09ee6f0ff31a7292e341df97755664c02fa45bc",
-  "generator": "Doxygen 1.9.8 (Ubuntu 24.04)",
-  "configuration": "doc/doxygen.cfg with PROJECT_NUMBER=2.7.17"
+  "source_commit": "1e60eeb0ff6568faeb1ed3b61a129f3ce5f171c3",
+  "release_tag": "v3.0.0",
+  "generator": "Doxygen 1.15.0",
+  "configuration": "doc/doxygen.cfg with PROJECT_NUMBER=3.0.0 and MARKDOWN_ID_STYLE=GITHUB"
 }
