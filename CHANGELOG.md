@@ -2,11 +2,50 @@
 
 ## 3.0.0
 
-### Migrating logging from Yder
+### Upgrading from 2.7
 
-Ulfius 3.0 uses SONAME `libulfius.so.3.0` and removes the Yder dependency.
-Applications upgrading from 2.7 should rebuild against the new library.
-See the [upgrade instructions for Make installations](INSTALL.md#upgrading-a-legacy-make-installation).
+Ulfius 3.0.0 removes the Yder and Orcania dependencies and changes the Linux
+shared-library SONAME from `libulfius.so.2.7` to `libulfius.so.3.0`.
+
+1. Install 3.0.0 and its development files. If you previously installed 2.7
+   with Make, check its SONAME before installing over it. See the
+   [legacy Make upgrade instructions](INSTALL.md#upgrading-a-legacy-make-installation).
+2. Update code that uses Yder for Ulfius diagnostics or Orcania for Ulfius
+   allocation. Both changes are described below. If your application uses
+   either library directly for other purposes, declare that dependency in
+   your own build.
+3. Rebuild libraries and executables that link Ulfius. For containerized
+   applications, update both the build and runtime images. Rebuild images
+   pinned by digest against the new base digest.
+4. On Linux, verify the development version and the shared library loaded by
+   the rebuilt executable. Run the last command in the deployment environment,
+   substituting your executable for `uwsc` if appropriate.
+
+   ```sh
+   pkg-config --atleast-version=3.0.0 libulfius
+   pkg-config --modversion libulfius
+   ldd "$(command -v uwsc)" | grep libulfius
+   ```
+
+   The last command should resolve `libulfius.so.3.0` to an installed file.
+   If it also lists `libulfius.so.2.7`, a dependency still needs rebuilding.
+   Restart services with their rebuilt binaries before removing the 2.7 runtime.
+
+### Migrating allocation from Orcania
+
+Ulfius uses libc allocation by default. Applications that used
+`o_set_alloc_funcs` to customize Ulfius allocation should call
+`u_set_alloc_funcs` and check for `U_OK` before the first Ulfius allocation or
+`ulfius_global_init()`. That first use freezes the hooks for the lifetime of
+the process.
+
+Use `u_malloc` or `u_realloc` for buffers an Ulfius API expects the application
+to allocate with its hooks. Release buffers returned to the caller with
+`u_free` when the API specifies it. Structures with dedicated cleanup
+functions still use those functions. See [memory management](API.md#memory-management)
+for the ownership rules and a complete initialization example.
+
+### Migrating logging from Yder
 
 - If Yder served only Ulfius diagnostics, replace `y_init_logs` or `y_set_logs_callback` with `ulfius_set_log_callback` to receive Ulfius diagnostics. Logging is disabled until registration.
 - Map each `Y_LOG_LEVEL_*` severity by name. The numeric values differ. Supply the application name and timestamp in the sink if needed.
