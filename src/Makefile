@@ -46,8 +46,10 @@ endif
 OBJECTS=ulfius.o u_map.o u_request.o u_response.o u_send_request.o u_websocket.o yuarel.o u_logging.o u_memory.o u_mhd.o u_string.o u_token.o u_base64.o u_list.o u_json.o
 OUTPUT=libulfius.so
 VERSION_MAJOR=3
-VERSION_MINOR=0
+VERSION_MINOR=1
 VERSION_PATCH=0
+ABI_VERSION=3.0
+RELEASE_VERSION=$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)
 
 ifndef JANSSONFLAG
 DISABLE_JANSSON=0
@@ -113,7 +115,7 @@ endif
 
 all: release
 
-$(CONFIG_FILE):
+$(CONFIG_FILE): $(CONFIG_TEMPLATE) Makefile
 	@cp $(CONFIG_TEMPLATE) $(CONFIG_FILE)
 	@echo Config file $(CONFIG_FILE) generated
 	@sed -i -e 's/$${PROJECT_VERSION}/$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)/g' $(CONFIG_FILE)
@@ -172,7 +174,7 @@ $(CONFIG_FILE):
 		echo "LWIP SUPPORT       DISABLED"; \
 	fi
 
-$(PKGCONFIG_FILE):
+$(PKGCONFIG_FILE): $(PKGCONFIG_TEMPLATE) Makefile
 	@cp $(PKGCONFIG_TEMPLATE) $(PKGCONFIG_FILE)
 	@echo Pkgconfig file $(PKGCONFIG_FILE) generated
 	@sed -i -e 's#@CMAKE_INSTALL_PREFIX@#$(DESTDIR)#g' $(PKGCONFIG_FILE)
@@ -192,9 +194,9 @@ target: $(OBJECTS)
 	$(CC) $(CFLAGS) $<
 
 libulfius.so: $(OBJECTS) $(PKGCONFIG_FILE)
-	$(CC) -shared -fPIC -Wl,$(SONAME),$(OUTPUT).$(VERSION_MAJOR).$(VERSION_MINOR) -o $(OUTPUT).$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH) $(OBJECTS) $(LIBS) $(LIBSDEP) $(LJANSSON) $(LCURL) $(LGNUTLS)
-	ln -sf $(OUTPUT).$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH) $(OUTPUT).$(VERSION_MAJOR).$(VERSION_MINOR)
-	ln -sf $(OUTPUT).$(VERSION_MAJOR).$(VERSION_MINOR) $(OUTPUT)
+	$(CC) -shared -fPIC -Wl,$(SONAME),$(OUTPUT).$(ABI_VERSION) -o $(OUTPUT).$(RELEASE_VERSION) $(OBJECTS) $(LIBS) $(LIBSDEP) $(LJANSSON) $(LCURL) $(LGNUTLS)
+	ln -sf $(OUTPUT).$(RELEASE_VERSION) $(OUTPUT).$(ABI_VERSION)
+	ln -sf $(OUTPUT).$(ABI_VERSION) $(OUTPUT)
 
 libulfius.a: $(OBJECTS) $(PKGCONFIG_FILE)
 	ar rcs libulfius.a $(OBJECTS)
@@ -204,9 +206,9 @@ clean:
 
 install: all $(PKGCONFIG_FILE)
 	mkdir -p $(DESTDIR)/lib/pkgconfig/ $(DESTDIR)/include
-	install $(OUTPUT).$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH) $(DESTDIR)/lib
-	ln -sf $(OUTPUT).$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH) $(DESTDIR)/lib/$(OUTPUT).$(VERSION_MAJOR).$(VERSION_MINOR)
-	ln -sf $(OUTPUT).$(VERSION_MAJOR).$(VERSION_MINOR) $(DESTDIR)/lib/$(OUTPUT)
+	install $(OUTPUT).$(RELEASE_VERSION) $(DESTDIR)/lib
+	ln -sf $(OUTPUT).$(RELEASE_VERSION) $(DESTDIR)/lib/$(OUTPUT).$(ABI_VERSION)
+	ln -sf $(OUTPUT).$(ABI_VERSION) $(DESTDIR)/lib/$(OUTPUT)
 	install -m644 $(PKGCONFIG_FILE) $(DESTDIR)/lib/pkgconfig/
 	install -m644 $(ULFIUS_INCLUDE)/ulfius.h $(ULFIUS_INCLUDE)/u_logging.h $(ULFIUS_INCLUDE)/u_memory.h $(DESTDIR)/include
 	install -m644 $(CONFIG_FILE) $(DESTDIR)/include
