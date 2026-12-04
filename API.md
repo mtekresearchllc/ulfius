@@ -1,5 +1,7 @@
 # Ulfius API Documentation
 
+Upgrading an application from 2.7? See the [Ulfius 3.0.0 upgrade guide](CHANGELOG.md#upgrading-from-27).
+
 - [Use Ulfius in a C program](#use-ulfius-in-a-c-program)
   - [Header file](#header-file)
   - [Build options](#build-options)
