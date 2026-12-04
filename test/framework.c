@@ -7,6 +7,9 @@
 #include <sys/types.h>
 #include <netinet/tcp.h>
 #include <ifaddrs.h>
+#ifdef __linux__
+#include <semaphore.h>
+#endif
 
 #ifndef _WIN32
   #include <sys/socket.h>
@@ -6963,6 +6966,67 @@ START_TEST(test_ulfius_send_http_request)
 }
 END_TEST
 
+#ifdef __linux__
+static int echo_peer_address(const struct _u_request *request, struct _u_response *response, void *data)
+{
+        const struct sockaddr_in *peer = (const struct sockaddr_in *)request->client_address;
+
+        if (sem_post(data) != 0 || peer == NULL || peer->sin_family != AF_INET) {
+                return U_CALLBACK_ERROR;
+        }
+        return ulfius_set_binary_body_response(response, 200, (const char *)&peer->sin_addr,
+                                               sizeof(peer->sin_addr)) == U_OK ? U_CALLBACK_CONTINUE : U_CALLBACK_ERROR;
+}
+
+START_TEST(test_ulfius_send_http_request_on_interface)
+{
+        struct _u_instance server;
+        struct _u_request request;
+        struct _u_response response;
+        struct sockaddr_in addr = {0};
+        struct in_addr selected;
+        sem_t received;
+        int request_count;
+
+        addr.sin_family = AF_INET;
+        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        addr.sin_port = htons(8080);
+        ck_assert_int_eq(inet_pton(AF_INET, "127.0.0.2", &selected), 1);
+        ck_assert_int_eq(sem_init(&received, 0, 0), 0);
+        ck_assert_int_eq(ulfius_init_instance(&server, 8080, &addr, NULL), U_OK);
+        ck_assert_int_eq(ulfius_add_endpoint_by_val(&server, "GET", "/peer", NULL, 0, echo_peer_address, &received), U_OK);
+        ck_assert_int_eq(ulfius_start_framework(&server), U_OK);
+
+        ck_assert_int_eq(ulfius_init_request(&request), U_OK);
+        ck_assert_int_eq(ulfius_set_request_properties(&request, U_OPT_HTTP_URL, "http://127.0.0.1:8080/peer",
+                                                       U_OPT_HTTP_PROXY, "", U_OPT_NONE), U_OK);
+        ck_assert_int_eq(ulfius_init_response(&response), U_OK);
+        ck_assert_int_eq(ulfius_send_http_request_on_interface(&request, &response, "127.0.0.2"), U_OK);
+        ck_assert_uint_eq(response.status, 200);
+        ck_assert_uint_eq(response.binary_body_length, sizeof(selected));
+        ck_assert_int_eq(memcmp(response.binary_body, &selected, sizeof(selected)), 0);
+        ulfius_clean_response(&response);
+
+        ck_assert_int_eq(ulfius_send_http_request_on_interface(&request, NULL, "if!lo"), U_OK);
+        ck_assert_int_eq(ulfius_send_http_request_on_interface(&request, NULL, ""), U_ERROR_PARAMS);
+        ck_assert_int_eq(ulfius_send_http_request_on_interface(&request, NULL, "if!ulfius-missing"), U_ERROR_LIBCURL);
+        ck_assert_int_eq(ulfius_init_response(&response), U_OK);
+        ck_assert_int_eq(ulfius_send_http_request_on_interface(&request, &response, NULL), U_OK);
+        ck_assert_uint_eq(response.status, 200);
+        ck_assert_uint_eq(response.binary_body_length, sizeof(addr.sin_addr));
+        ck_assert_int_eq(memcmp(response.binary_body, &addr.sin_addr, sizeof(addr.sin_addr)), 0);
+        ulfius_clean_response(&response);
+
+        ulfius_clean_request(&request);
+        ulfius_stop_framework(&server);
+        ulfius_clean_instance(&server);
+        ck_assert_int_eq(sem_getvalue(&received, &request_count), 0);
+        ck_assert_int_eq(request_count, 3);
+        sem_destroy(&received);
+}
+END_TEST
+#endif
+
 START_TEST(test_ulfius_send_http_request_with_limit)
 {
   struct _u_instance u_instance;
@@ -7148,6 +7212,9 @@ static Suite *ulfius_suite(void)
   tcase_add_test(tc_core, test_ulfius_large_posts_check_utf8_yes);
   tcase_add_test(tc_core, test_ulfius_post_processor_flag);
   tcase_add_test(tc_core, test_ulfius_send_http_request);
+#ifdef __linux__
+  tcase_add_test(tc_core, test_ulfius_send_http_request_on_interface);
+#endif
   tcase_add_test(tc_core, test_ulfius_send_http_request_with_limit);
 #ifndef U_DISABLE_GNUTLS
   tcase_add_test(tc_core, test_ulfius_server_ca_trust);

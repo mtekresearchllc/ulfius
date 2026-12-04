@@ -699,6 +699,21 @@ int ulfius_equals_endpoints(const struct _u_endpoint * endpoint1, const struct _
 int ulfius_send_http_request(const struct _u_request * request, struct _u_response * response);
 
 /**
+ * @brief Send a buffered HTTP request with a libcurl source binding.
+ *        If the OS refuses device binding, libcurl may bind the device's IP
+ *        instead and let the routing table select the egress device.
+ *
+ * @param request the initialized request to send
+ * @param response the initialized response to fill, or NULL to discard it
+ * @param local_interface a libcurl CURLOPT_INTERFACE selector, borrowed for the call,
+ *        or NULL for normal routing
+ * @return U_OK on success, U_ERROR_PARAMS for an empty selector or NULL request,
+ *         U_ERROR_LIBCURL for a binding or transfer failure, or another Ulfius error
+ */
+int ulfius_send_http_request_on_interface(const struct _u_request *request, struct _u_response *response,
+                                          const char *local_interface);
+
+/**
  * ulfius_send_http_request_with_limit
  * Send a HTTP request and store the result into a _u_response
  * The response body lenght and number of parsed headers can be limited
