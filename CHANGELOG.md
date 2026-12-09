@@ -5,8 +5,8 @@
 - Select the local network interface or source IP for a buffered outbound HTTP
   request with `ulfius_send_http_request_on_interface()`. Thanks to `mmarwah`
   for proposing the feature in [upstream PR #286](https://github.com/babelouest/ulfius/pull/286).
-- The Linux shared library retains SONAME `libulfius.so.3.0`. Applications
-  using the new function require Ulfius 3.1.0 or later at build and runtime.
+- The Linux shared library now uses SONAME `libulfius.so.3.1`. Rebuild
+  applications and dependent libraries against 3.1 before removing the 3.0 runtime.
 
 ## 3.0.0
 
