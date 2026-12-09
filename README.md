@@ -1,15 +1,26 @@
 # Ulfius HTTP Framework
 
-Upgrading from 2.7? The [3.0.0 upgrade guide](CHANGELOG.md#upgrading-from-27)
-covers rebuilding applications, migrating logging and allocation, and
-checking which shared library your application loads.
-
 This repository is the MTEK Research continuation of Ulfius, a C HTTP and
 WebSocket framework. Contributions and bug reports are welcome through this
 repository's [issues](https://github.com/mtekresearchllc/ulfius/issues) and
 [pull requests](https://github.com/mtekresearchllc/ulfius/pulls).
 
-HTTP Framework for REST Applications in C.
+## What changed in 3.0.0
+
+Ulfius 3.0.0 drops two dependencies with archived upstream repositories,
+[Yder](https://github.com/babelouest/yder) and [Orcania](https://github.com/babelouest/orcania).
+
+- **Logging.** Applications can route Ulfius diagnostics to their own logger
+  with `ulfius_set_log_callback()`.
+- **Memory management.** Ulfius uses the C allocator by default and provides
+  `u_set_alloc_funcs()` for applications
+  that supply their own allocator.
+
+Applications upgrading from 2.7 must rebuild against `libulfius.so.3.0`.
+See the [upgrade guide](CHANGELOG.md#upgrading-from-27) for migration examples
+and instructions for checking which library your application loads.
+
+## Overview
 
 Based on [GNU Libmicrohttpd](https://www.gnu.org/software/libmicrohttpd/) for the backend web server, [Jansson](http://www.digip.org/jansson/) for the json manipulation library, and [Libcurl](http://curl.haxx.se/libcurl/) for the http/smtp client API.
 
