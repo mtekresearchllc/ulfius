@@ -35,7 +35,7 @@ set(PROJECT_DESCRIPTION "Web Framework to build REST APIs, Webservices or any HT
 set(PROJECT_HOMEPAGE_URL "https://github.com/mtekresearchllc/ulfius/")
 set(PROJECT_BUGREPORT_PATH "https://github.com/mtekresearchllc/ulfius/issues")
 set(LIBRARY_VERSION_MAJOR "3")
-set(LIBRARY_VERSION_MINOR "0")
+set(LIBRARY_VERSION_MINOR "1")
 set(LIBRARY_VERSION_PATCH "0")
 
 set(PROJECT_VERSION "${LIBRARY_VERSION_MAJOR}.${LIBRARY_VERSION_MINOR}.${LIBRARY_VERSION_PATCH}")
