@@ -19,7 +19,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Ulfius<span id="projectnumber">&#160;3.0.0</span>
+   <div id="projectname">Ulfius<span id="projectnumber">&#160;3.1.0</span>
    </div>
    <div id="projectbrief">HTTP Framework for REST Applications in C</div>
   </td>
@@ -47,9 +47,17 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="ulfius-http-framework"></a></p>
-<p>Upgrading from 2.7? The <a class="el" href="md_CHANGELOG.html#upgrading-from-27">3.0.0 upgrade guide</a> covers rebuilding applications, migrating logging and allocation, and checking which shared library your application loads.</p>
 <p>This repository is the MTEK Research continuation of Ulfius, a C HTTP and WebSocket framework. Contributions and bug reports are welcome through this repository's <a href="https://github.com/mtekresearchllc/ulfius/issues">issues</a> and <a href="https://github.com/mtekresearchllc/ulfius/pulls">pull requests</a>.</p>
-<p>HTTP Framework for REST Applications in C.</p>
+<h1 class="doxsection"><a class="anchor" id="what-changed-in-300"></a>
+What changed in 3.0.0</h1>
+<p>Ulfius 3.0.0 drops two dependencies with archived upstream repositories, <a href="https://github.com/babelouest/yder">Yder</a> and <a href="https://github.com/babelouest/orcania">Orcania</a>.</p>
+<ul>
+<li><b>Logging.</b> Applications can route Ulfius diagnostics to their own logger with <span class="tt"><a class="el" href="u__logging_8c.html#a0f981de07f9c94c373680bf17716746a" title="replace the process-wide logging hook and drain the previous hook">ulfius_set_log_callback()</a></span>.</li>
+<li><b>Memory management.</b> Ulfius uses the C allocator by default and provides <span class="tt"><a class="el" href="u__memory_8c.html#a8bd7c33718f50708c550df8a74330bef" title="configure allocation hooks before the first allocator use hooks and their state must remain valid for...">u_set_alloc_funcs()</a></span> for applications that supply their own allocator.</li>
+</ul>
+<p>Applications upgrading from 2.7 must rebuild against <span class="tt">libulfius.so.3.0</span>. See the <a class="el" href="md_CHANGELOG.html#upgrading-from-27">upgrade guide</a> for migration examples and instructions for checking which library your application loads.</p>
+<h1 class="doxsection"><a class="anchor" id="overview"></a>
+Overview</h1>
 <p>Based on <a href="https://www.gnu.org/software/libmicrohttpd/">GNU Libmicrohttpd</a> for the backend web server, <a href="http://www.digip.org/jansson/">Jansson</a> for the json manipulation library, and <a href="http://curl.haxx.se/libcurl/">Libcurl</a> for the http/smtp client API.</p>
 <p>Used to facilitate creation of web applications in C programs with a small memory footprint, as in embedded systems applications.</p>
 <p>You can create webservices in HTTP or HTTPS mode, stream data, or implement server websockets.</p>
@@ -129,7 +137,7 @@ Websockets</h2>
 <ul>
 <li>Create a websocket service application</li>
 <li>Create websocket client application</li>
-<li>CLI to connect to a remote websocket: <a href="https://github.com/mtekresearchllc/ulfius/tree/v3.0.0/tools/uwsc">uwsc</a></li>
+<li>CLI to connect to a remote websocket: <a href="https://github.com/mtekresearchllc/ulfius/tree/v3.1.0/tools/uwsc">uwsc</a></li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="installation"></a>
 Installation</h1>
@@ -141,10 +149,10 @@ Documentation</h1>
 <p>The <a href="https://babelouest.github.io/ulfius/">original upstream documentation</a> remains available as a historical reference; it does not include this continuation's changes.</p>
 <h1 class="doxsection"><a class="anchor" id="example-programs-source-code"></a>
 Example programs source code</h1>
-<p>Example programs are available to understand the different functionalities available, see <a href="https://github.com/mtekresearchllc/ulfius/tree/v3.0.0/example_programs">example_programs</a> folder for detailed sample source codes and documentation.</p>
+<p>Example programs are available to understand the different functionalities available, see <a href="https://github.com/mtekresearchllc/ulfius/tree/v3.1.0/example_programs">example_programs</a> folder for detailed sample source codes and documentation.</p>
 <h1 class="doxsection"><a class="anchor" id="example-callback-functions"></a>
 Example callback functions</h1>
-<p>Example callback functions are available in the folder <a href="https://github.com/mtekresearchllc/ulfius/tree/v3.0.0/example_callbacks">example_callbacks</a>. The example callback functions available are:</p><ul>
+<p>Example callback functions are available in the folder <a href="https://github.com/mtekresearchllc/ulfius/tree/v3.1.0/example_callbacks">example_callbacks</a>. The example callback functions available are:</p><ul>
 <li>static file server: to provide static files of a specific folder</li>
 <li>oauth2 bearer: to check the validity of a Oauth2 bearer jwt token. Requires <a href="https://github.com/benmcollins/libjwt">libjwt</a>.</li>
 </ul>
@@ -161,12 +169,12 @@ Projects using Ulfius framework</h1>
 <h1 class="doxsection"><a class="anchor" id="questions-and-contributions"></a>
 Questions and contributions</h1>
 <p>Please open an <a href="https://github.com/mtekresearchllc/ulfius/issues">issue</a> or a <a href="https://github.com/mtekresearchllc/ulfius/pulls">pull request</a> in this repository.</p>
-<p>For security vulnerabilities, follow <a href="https://github.com/mtekresearchllc/ulfius/blob/v3.0.0/SECURITY.md">SECURITY.md</a> instead of opening a public issue.</p>
+<p>For security vulnerabilities, follow <a href="https://github.com/mtekresearchllc/ulfius/blob/v3.1.0/SECURITY.md">SECURITY.md</a> instead of opening a public issue.</p>
 <h1 class="doxsection"><a class="anchor" id="attribution-and-license"></a>
 Attribution and license</h1>
 <p>Ulfius was created and originally maintained by <a href="https://github.com/babelouest">Nicolas Mora (babelouest)</a>, with contributions from the original project's community. We thank Nicolas and those contributors for building and maintaining the framework.</p>
 <p>This continuation preserves the history and attribution of the <a href="https://github.com/babelouest/ulfius">original Ulfius repository</a>, which was archived in November 2026. MTEK Research maintains this continuation independently.</p>
-<p>Ulfius remains licensed under the <a href="https://github.com/mtekresearchllc/ulfius/blob/v3.0.0/LICENSE">GNU Lesser General Public License, version 2.1</a>. Existing copyright and license notices are retained. </p>
+<p>Ulfius remains licensed under the <a href="https://github.com/mtekresearchllc/ulfius/blob/v3.1.0/LICENSE">GNU Lesser General Public License, version 2.1</a>. Existing copyright and license notices are retained. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 <!-- start footer part -->

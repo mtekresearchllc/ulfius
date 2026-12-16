@@ -19,7 +19,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Ulfius<span id="projectnumber">&#160;3.0.0</span>
+   <div id="projectname">Ulfius<span id="projectnumber">&#160;3.1.0</span>
    </div>
    <div id="projectbrief">HTTP Framework for REST Applications in C</div>
   </td>
@@ -47,6 +47,12 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="ulfius-changelog"></a></p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md310"></a>
+3.1.0</h1>
+<ul>
+<li>Select the local network interface or source IP for a buffered outbound HTTP request with <span class="tt"><a class="el" href="group__http__smtp__client.html#gaa44762c99ce978fef684c225fff68f4d" title="Send a buffered HTTP request with a libcurl source binding. If the OS refuses device binding,...">ulfius_send_http_request_on_interface()</a></span>. Thanks to <span class="tt">mmarwah</span> for proposing the feature in <a href="https://github.com/babelouest/ulfius/pull/286">upstream PR #286</a>.</li>
+<li>The Linux shared library now uses SONAME <span class="tt">libulfius.so.3.1</span>. Rebuild applications and dependent libraries against 3.1 before removing the 3.0 runtime.</li>
+</ul>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md300"></a>
 3.0.0</h1>
 <h2 class="doxsection"><a class="anchor" id="upgrading-from-27"></a>

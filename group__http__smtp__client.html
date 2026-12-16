@@ -19,7 +19,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Ulfius<span id="projectnumber">&#160;3.0.0</span>
+   <div id="projectname">Ulfius<span id="projectnumber">&#160;3.1.0</span>
    </div>
    <div id="projectbrief">HTTP Framework for REST Applications in C</div>
   </td>
@@ -52,6 +52,8 @@ $(function() {
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:gac63db90a4e78f6c86b559c8fb96251e4" id="r_gac63db90a4e78f6c86b559c8fb96251e4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac63db90a4e78f6c86b559c8fb96251e4">ulfius_send_http_request</a> (const struct <a class="el" href="struct__u__request.html">_u_request</a> *request, struct <a class="el" href="struct__u__response.html">_u_response</a> *response)</td></tr>
+<tr class="memitem:gaa44762c99ce978fef684c225fff68f4d" id="r_gaa44762c99ce978fef684c225fff68f4d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaa44762c99ce978fef684c225fff68f4d">ulfius_send_http_request_on_interface</a> (const struct <a class="el" href="struct__u__request.html">_u_request</a> *request, struct <a class="el" href="struct__u__response.html">_u_response</a> *response, const char *local_interface)</td></tr>
+<tr class="memdesc:gaa44762c99ce978fef684c225fff68f4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Send a buffered HTTP request with a libcurl source binding. If the OS refuses device binding, libcurl may bind the device's IP instead and let the routing table select the egress device.  <br /></td></tr>
 <tr class="memitem:ga5e0ae489694c8561df5ffbb6ed900ae3" id="r_ga5e0ae489694c8561df5ffbb6ed900ae3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga5e0ae489694c8561df5ffbb6ed900ae3">ulfius_send_http_request_with_limit</a> (const struct <a class="el" href="struct__u__request.html">_u_request</a> *request, struct <a class="el" href="struct__u__response.html">_u_response</a> *response, size_t response_body_limit, size_t max_header)</td></tr>
 <tr class="memitem:ga42a42793722765c3bc2848eecf884198" id="r_ga42a42793722765c3bc2848eecf884198"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga42a42793722765c3bc2848eecf884198">ulfius_send_http_streaming_request</a> (const struct <a class="el" href="struct__u__request.html">_u_request</a> *request, struct <a class="el" href="struct__u__response.html">_u_response</a> *response, size_t(*write_body_function)(void *contents, size_t size, size_t nmemb, void *user_data), void *write_body_data)</td></tr>
 <tr class="memitem:gade0f1b5328bb13cc6844f05567286a8c" id="r_gade0f1b5328bb13cc6844f05567286a8c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gade0f1b5328bb13cc6844f05567286a8c">ulfius_send_http_streaming_request_max_header</a> (const struct <a class="el" href="struct__u__request.html">_u_request</a> *request, struct <a class="el" href="struct__u__response.html">_u_response</a> *response, size_t(*write_body_function)(void *contents, size_t size, size_t nmemb, void *user_data), void *write_body_data, size_t max_header)</td></tr>
@@ -86,8 +88,44 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>U_OK on success</dd></dl>
-<p>ulfius_send_http_request Send a HTTP request and store the result into a <a class="el" href="struct__u__response.html" title="definition of the parameters available in a struct _u_response">_u_response</a> return U_OK on success </p>
+<dl class="section return"><dt>Returns</dt><dd>U_OK on success </dd></dl>
+
+</div>
+</div>
+<a id="gaa44762c99ce978fef684c225fff68f4d" name="gaa44762c99ce978fef684c225fff68f4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa44762c99ce978fef684c225fff68f4d">&#9670;&#160;</a></span>ulfius_send_http_request_on_interface()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ulfius_send_http_request_on_interface </td>
+          <td>(</td>
+          <td class="paramtype">const struct <a class="el" href="struct__u__request.html">_u_request</a> *</td>          <td class="paramname"><span class="paramname"><em>request</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="struct__u__response.html">_u_response</a> *</td>          <td class="paramname"><span class="paramname"><em>response</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>local_interface</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Send a buffered HTTP request with a libcurl source binding. If the OS refuses device binding, libcurl may bind the device's IP instead and let the routing table select the egress device. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">request</td><td>the initialized request to send </td></tr>
+    <tr><td class="paramname">response</td><td>the initialized response to fill, or NULL to discard it </td></tr>
+    <tr><td class="paramname">local_interface</td><td>a libcurl CURLOPT_INTERFACE selector, borrowed for the call, or NULL for normal routing </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>U_OK on success, U_ERROR_PARAMS for an empty selector or NULL request, U_ERROR_LIBCURL for a binding or transfer failure, or another Ulfius error </dd></dl>
 
 </div>
 </div>
@@ -128,8 +166,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>U_OK on success</dd></dl>
-<p>ulfius_send_http_request_with_limit Send a HTTP request and store the result into a <a class="el" href="struct__u__response.html" title="definition of the parameters available in a struct _u_response">_u_response</a> The number of headers parsed can be limited by max_header, if max_header is 0, the number of headers parsed is unlimited The size of the response body can be limited by response_body_limit, if response_body_limit is 0, no limit to the response body size return U_OK on success </p>
+<dl class="section return"><dt>Returns</dt><dd>U_OK on success </dd></dl>
 
 </div>
 </div>
