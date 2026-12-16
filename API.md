@@ -1913,6 +1913,27 @@ You can fill the maps in the `_u_request` structure with parameters, they will b
 
 The response parameters is stored into the `_u_response` structure. If you specify NULL for the response structure, the http call will still be made but no response details will be returned. If you use `ulfius_send_http_request`, the response body will be stored in the parameter `response->*body*`.
 
+Since 3.1.0, `ulfius_send_http_request_on_interface()` passes a local source
+binding to libcurl for one buffered HTTP request. For example, pass a local source IP
+or, on Linux, an explicit device name such as the following:
+
+```c
+int result = ulfius_send_http_request_on_interface(&request, &response, "if!tun0");
+```
+
+The selector is borrowed for this call. Passing NULL uses normal routing.
+An empty string returns `U_ERROR_PARAMS`. If libcurl reports a binding failure,
+Ulfius returns `U_ERROR_LIBCURL` without retrying. With a NULL response the
+transfer still runs and discards the result.
+
+On Linux, if the kernel refuses device binding, libcurl can bind the device's
+IP address and let the routing table choose the egress device. A successful
+send alone does not prove that traffic went through a particular device.
+Use a local IP on Windows, where libcurl does not support device names.
+With an HTTP proxy the binding applies to the connection to the proxy.
+Use an IP literal or an explicit device selector to avoid a blocking hostname
+lookup for the selector. [libcurl selector syntax and platform support](https://curl.se/libcurl/c/CURLOPT_INTERFACE.html)
+
 If you use `ulfius_send_http_streaming_request`, the response body will be available in the `write_body_function` specified in the call. The `ulfius_send_http_streaming_request` can be used for streaming data or large response, or if you need to receive a checked response from the server.
 
 Return value is `U_OK` on success.

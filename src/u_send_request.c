@@ -186,22 +186,23 @@ static size_t smtp_payload_source(void * ptr, size_t size, size_t nmemb, void * 
   return len;
 }
 
-/**
- * ulfius_send_http_request
- * Send a HTTP request and store the result into a _u_response
- * return U_OK on success
- */
-int ulfius_send_http_request(const struct _u_request * request, struct _u_response * response) {
+static int send_http_transfer(const struct _u_request *request, struct _u_response *response,
+                              size_t (*write_body_function)(void *, size_t, size_t, void *),
+                              void *write_body_data, size_t max_header, const char *local_interface);
+
+static int send_buffered_http_request(const struct _u_request *request, struct _u_response *response,
+                                      size_t response_body_limit, size_t max_header, const char *local_interface)
+{
   struct _u_body body_data;
   int res;
 
   body_data.size = 0;
-  body_data.size_limit = 0;
+  body_data.size_limit = response_body_limit;
   body_data.data = NULL;
   if (response != NULL) {
-    res = ulfius_send_http_streaming_request_max_header(request, response, ulfius_write_body, (void *)&body_data, 0);
+    res = send_http_transfer(request, response, ulfius_write_body, &body_data, max_header, local_interface);
   } else {
-    res = ulfius_send_http_streaming_request_max_header(request, response, ulfius_ignore_body, NULL, 0);
+    res = send_http_transfer(request, response, ulfius_ignore_body, NULL, max_header, local_interface);
   }
   if (res == U_OK && response != NULL) {
     if (body_data.data != NULL && body_data.size) {
@@ -222,42 +223,24 @@ int ulfius_send_http_request(const struct _u_request * request, struct _u_respon
   }
 }
 
-/**
- * ulfius_send_http_request_with_limit
- * Send a HTTP request and store the result into a _u_response
- * The number of headers parsed can be limited by max_header, if max_header is 0, the number of headers parsed is unlimited
- * The size of the response body can be limited by response_body_limit, if response_body_limit is 0, no limit to the response body size
- * return U_OK on success
- */
-int ulfius_send_http_request_with_limit(const struct _u_request * request, struct _u_response * response, size_t response_body_limit, size_t max_header) {
-  struct _u_body body_data;
-  int res;
+int ulfius_send_http_request(const struct _u_request *request, struct _u_response *response)
+{
+        return send_buffered_http_request(request, response, 0, 0, NULL);
+}
 
-  body_data.size = 0;
-  body_data.size_limit = response_body_limit;
-  body_data.data = NULL;
-  if (response != NULL) {
-    res = ulfius_send_http_streaming_request_max_header(request, response, ulfius_write_body, (void *)&body_data, max_header);
-  } else {
-    res = ulfius_send_http_streaming_request_max_header(request, response, ulfius_ignore_body, NULL, max_header);
-  }
-  if (res == U_OK && response != NULL) {
-    if (body_data.data != NULL && body_data.size) {
-      response->binary_body = u_malloc(body_data.size);
-      if (response->binary_body == NULL) {
-        ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error allocating memory for response->binary_body");
-        u_free(body_data.data);
-        return U_ERROR_MEMORY;
-      }
-      memcpy(response->binary_body, body_data.data, body_data.size);
-      response->binary_body_length = body_data.size;
-    }
-    u_free(body_data.data);
-    return U_OK;
-  } else {
-    u_free(body_data.data);
-    return res;
-  }
+int ulfius_send_http_request_on_interface(const struct _u_request *request, struct _u_response *response,
+                                          const char *local_interface)
+{
+        if (local_interface != NULL && local_interface[0] == '\0') {
+                return U_ERROR_PARAMS;
+        }
+        return send_buffered_http_request(request, response, 0, 0, local_interface);
+}
+
+int ulfius_send_http_request_with_limit(const struct _u_request *request, struct _u_response *response,
+                                        size_t response_body_limit, size_t max_header)
+{
+        return send_buffered_http_request(request, response, response_body_limit, max_header, NULL);
 }
 
 /**
@@ -285,6 +268,13 @@ int ulfius_send_http_streaming_request_max_header(const struct _u_request * requ
                                                   size_t (* write_body_function)(void * contents, size_t size, size_t nmemb, void * user_data),
                                                   void * write_body_data,
                                                   size_t max_header) {
+  return send_http_transfer(request, response, write_body_function, write_body_data, max_header, NULL);
+}
+
+static int send_http_transfer(const struct _u_request *request, struct _u_response *response,
+                              size_t (*write_body_function)(void *, size_t, size_t, void *),
+                              void *write_body_data, size_t max_header, const char *local_interface)
+{
   CURLcode res;
   CURL * curl_handle = NULL;
   struct curl_slist * header_list = NULL, * cookies_list = NULL;
@@ -335,6 +325,12 @@ int ulfius_send_http_streaming_request_max_header(const struct _u_request * requ
             break;
           }
 #endif
+
+          if (local_interface != NULL && curl_easy_setopt(curl_handle, CURLOPT_INTERFACE, local_interface) != CURLE_OK) {
+            ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error setting CURLOPT_INTERFACE");
+            ret = U_ERROR_LIBCURL;
+            break;
+          }
 
           // Set basic auth if defined
           if (copy_request->auth_basic_user != NULL && copy_request->auth_basic_password != NULL) {
