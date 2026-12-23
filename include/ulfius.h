@@ -1627,7 +1627,7 @@ struct _websocket_manager {
   int                              keep_messages; /* !< keep incoming and/or outcoming messages, flags available are U_WEBSOCKET_KEEP_INCOMING, U_WEBSOCKET_KEEP_OUTCOMING, U_WEBSOCKET_KEEP_NONE, default is U_WEBSOCKET_KEEP_INCOMING|U_WEBSOCKET_KEEP_OUTCOMING */
 #endif
   int                              connected; /* !< flag to know if the websocket is connected or not */
-  int                              ping_sent; /* !< flag to know if the websocket has sent a ping frame or not, before receiving a pong */
+  int                              ping_sent; /* !< Ping outstanding until a Pong arrives. Read under write_lock. */
   int                              close_flag; /* !< flag to set before closing a websocket */
   MHD_socket                       mhd_sock; /* !< reference to libmicrohttpd's socket for websocket server */
   int                              tcp_sock; /* !< tcp socket for websocket client */

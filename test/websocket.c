@@ -171,6 +171,36 @@ START_TEST(test_ulfius_websocket_partial_write_shutdown)
 }
 END_TEST
 
+START_TEST(test_ulfius_websocket_outstanding_ping)
+{
+        struct _websocket_manager manager = {0};
+        int sockets[2];
+        uint8_t frame[2];
+
+        ck_assert_int_eq(socketpair(AF_UNIX, SOCK_STREAM, 0, sockets), 0);
+        manager.type = U_WEBSOCKET_SERVER;
+        manager.connected = 1;
+        manager.mhd_sock = sockets[0];
+        ck_assert_int_eq(pthread_mutex_init(&manager.write_lock, NULL), 0);
+        ck_assert_int_eq(ulfius_websocket_send_message(&manager, U_WEBSOCKET_OPCODE_PING, 0, NULL), U_OK);
+        ck_assert_int_eq(manager.ping_sent, 1);
+        ck_assert_int_eq(recv(sockets[1], frame, sizeof(frame), MSG_WAITALL), 2);
+        ck_assert_int_eq(frame[0], 0x89);
+        ck_assert_int_eq(frame[1], 0);
+        ck_assert_int_eq(ulfius_websocket_send_message(&manager, U_WEBSOCKET_OPCODE_PING, 0, NULL), U_OK);
+        ck_assert_int_eq(recv(sockets[1], frame, sizeof(frame), MSG_DONTWAIT), -1);
+        ck_assert_int_eq(errno, EAGAIN);
+        ck_assert_int_eq(manager.ping_sent, 1);
+
+        manager.ping_sent = 0;
+        close(sockets[1]);
+        ck_assert_int_ne(ulfius_websocket_send_message(&manager, U_WEBSOCKET_OPCODE_PING, 0, NULL), U_OK);
+        ck_assert_int_eq(manager.ping_sent, 0);
+        close(sockets[0]);
+        pthread_mutex_destroy(&manager.write_lock);
+}
+END_TEST
+
 START_TEST(test_ulfius_websocket_pending_close_frame)
 {
         struct _websocket_manager manager = {0};
@@ -300,6 +330,7 @@ void websocket_manager_callback_client (const struct _u_request * request, struc
   UNUSED(request);
   UNUSED(websocket_manager_user_data);
   
+  ck_assert_int_eq(ulfius_websocket_send_message(websocket_manager, U_WEBSOCKET_OPCODE_PING, 1, "p"), U_OK);
   for (i=0; i<4; i++) {
     if (ulfius_websocket_wait_close(websocket_manager, 50) == U_WEBSOCKET_STATUS_OPEN) {
       if (i%2) {
@@ -325,8 +356,11 @@ void websocket_extension_callback_client (const struct _u_request * request, str
 
 void websocket_incoming_message_callback_client (const struct _u_request * request, struct _websocket_manager * websocket_manager, const struct _websocket_message * message, void * websocket_incoming_user_data) {
   UNUSED(request);
-  UNUSED(websocket_manager);
   UNUSED(websocket_incoming_user_data);
+  // the server sends its pong before echoing the subsequent text
+  ck_assert_int_eq(pthread_mutex_lock(&websocket_manager->write_lock), 0);
+  ck_assert_int_eq(websocket_manager->ping_sent, 0);
+  ck_assert_int_eq(pthread_mutex_unlock(&websocket_manager->write_lock), 0);
   ck_assert_int_eq(0, u_strncmp(message->data, DEFAULT_MESSAGE, message->data_len));
 }
 
@@ -1484,6 +1518,7 @@ static Suite *ulfius_suite(void)
   tcase_add_test(tc_websocket, test_ulfius_websocket_backpressure);
   tcase_add_test(tc_websocket, test_ulfius_websocket_partial_write_disconnect);
   tcase_add_test(tc_websocket, test_ulfius_websocket_partial_write_shutdown);
+  tcase_add_test(tc_websocket, test_ulfius_websocket_outstanding_ping);
   tcase_add_test(tc_websocket, test_ulfius_websocket_pending_close_frame);
   tcase_add_test(tc_websocket, test_ulfius_websocket_registry_allocation_failure);
   tcase_add_test(tc_websocket, test_ulfius_websocket_set_websocket_response);
