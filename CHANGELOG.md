@@ -1,5 +1,10 @@
 # Ulfius Changelog
 
+## 3.1.1
+
+- Track outstanding WebSocket Pings under the write lock. Additional Pings
+  return success without sending a frame until a Pong arrives.
+
 ## 3.1.0
 
 - Select the local network interface or source IP for a buffered outbound HTTP

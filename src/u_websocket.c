@@ -410,6 +410,10 @@ static int ulfius_send_websocket_message_managed(struct _websocket_manager * web
       pthread_mutex_unlock(&websocket_manager->write_lock);
       return U_ERROR;
     }
+    if (opcode == U_WEBSOCKET_OPCODE_PING && websocket_manager->ping_sent) {
+      pthread_mutex_unlock(&websocket_manager->write_lock);
+      return U_OK;
+    }
     message = ulfius_build_message(opcode, rsv, (websocket_manager->type == U_WEBSOCKET_CLIENT), data, data_len);
     if (message != NULL) {
       if (data_len) {
@@ -439,6 +443,9 @@ static int ulfius_send_websocket_message_managed(struct _websocket_manager * web
           ret = ulfius_websocket_send_frame(websocket_manager, frame, frame_len);
         }
         u_free(frame);
+      }
+      if (opcode == U_WEBSOCKET_OPCODE_PING && ret == U_OK) {
+        websocket_manager->ping_sent = 1;
       }
 #ifndef U_DISABLE_WS_MESSAGE_LIST
       if (ret == U_OK && (websocket_manager->keep_messages&U_WEBSOCKET_KEEP_OUTCOMING)) {
@@ -768,8 +775,11 @@ static void * ulfius_thread_websocket(void * data) {
                 pthread_mutex_unlock(&websocket->websocket_manager->write_lock);
               }
             } else if (message->opcode == U_WEBSOCKET_OPCODE_PONG && message->fin) {
-              if (websocket->websocket_manager->ping_sent) {
+              if (pthread_mutex_lock(&websocket->websocket_manager->write_lock)) {
+                ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error locking write lock");
+              } else {
                 websocket->websocket_manager->ping_sent = 0;
+                pthread_mutex_unlock(&websocket->websocket_manager->write_lock);
               }
             } else if (message->opcode == U_WEBSOCKET_OPCODE_TEXT || message->opcode == U_WEBSOCKET_OPCODE_BINARY || message->opcode == U_WEBSOCKET_OPCODE_CONTINUE) {
               if (message->fin && message->opcode == U_WEBSOCKET_OPCODE_CONTINUE && message_previous == NULL) {
@@ -1608,15 +1618,12 @@ int ulfius_websocket_send_fragmented_message(struct _websocket_manager * websock
         ulfius_log_message(ULFIUS_LOG_ERROR, "Ulfius - Error sending U_WEBSOCKET_OPCODE_CLOSE message");
       }
       websocket_manager->connected = 0;
-    } else if (opcode == U_WEBSOCKET_OPCODE_PING && websocket_manager->ping_sent) {
-      // Ignore sending a second ping before the pong has arrived
-      ret = U_OK;
     } else {
       ret = U_OK;
       if ((data_len && data_len <= SIZE_MAX && (data_in = u_malloc((size_t)data_len)) != NULL) || !data_len) {
-        if (data != NULL) {
+        if (data_len && data != NULL) {
           memcpy(data_in, data, (size_t)data_len);
-        } else {
+        } else if (data_len) {
           memset(data_in, 0, (size_t)data_len);
         }
         data_in_len = (size_t)data_len;
